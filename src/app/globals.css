@@ -1,0 +1,279 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@theme inline {
+  --color-background: var(--color-canvas);
+  --color-foreground: var(--color-ink-primary);
+  --color-brand: var(--color-brand);
+  --color-brand-strong: var(--color-brand-strong);
+  --color-brand-tint: var(--color-brand-tint);
+  --color-brand-surface: var(--color-brand-surface);
+  --color-trust: var(--color-trust);
+  --color-trust-soft: var(--color-trust-soft);
+  --color-surface: var(--color-surface);
+  --color-hairline: var(--color-hairline);
+  --color-muted: var(--color-ink-secondary);
+  --color-ink-primary: var(--color-ink-primary);
+  --color-placeholder: var(--color-ink-placeholder);
+  --color-hairline: var(--color-hairline);
+  --color-success: var(--color-success);
+  --color-success-bg: var(--color-success-bg);
+  --color-warning: var(--color-warning);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-error: var(--color-error);
+  --color-error-bg: var(--color-error-bg);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --shadow-elevation-1: var(--shadow-1);
+  --shadow-btn: var(--shadow-btn);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    @apply antialiased;
+    /* Référence 1920×1080 ≈ 15px ; léger bonus vw pour écrans larges peu hauts (hero lisible). */
+    font-size: clamp(12px, calc(min(0.78125vw, 1.3889vh) + 0.25vw), 18px);
+    background-color: var(--color-canvas);
+    color: var(--color-ink-primary);
+  }
+
+  @media (max-width: 767px) {
+    html {
+      font-size: 16px;
+    }
+  }
+
+  body {
+    @apply min-h-dvh font-sans;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    @apply cursor-pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .app-page-inset {
+    padding-inline: var(--layout-gutter);
+  }
+
+  @media (min-width: 1024px) {
+    .app-page-inset {
+      padding-inline: var(--layout-gutter-lg);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .app-page-inset {
+      padding-inline: var(--layout-gutter-xl);
+    }
+  }
+
+  /** Hero accueil — hauteur stable SSR/client (évite mismatch Tailwind arbitraire en HMR). */
+  .landing-hero-min-height {
+    min-height: min(520px, 88svh);
+  }
+
+  @media (min-width: 1024px) {
+    .landing-hero-min-height {
+      min-height: calc(100svh - 4.5rem);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .landing-hero-min-height {
+      min-height: calc(100svh - 4rem);
+    }
+  }
+}
+
+/* Marqueurs Leaflet — épingle pro + position utilisateur (jetons design uniquement). */
+.multitech-map-marker {
+  background: transparent;
+  border: none;
+}
+
+.multitech-map-marker__wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 44px;
+}
+
+.multitech-map-marker__pin-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  height: 38px;
+  width: 38px;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--color-surface);
+  border-radius: 9999px;
+  background: var(--color-brand-strong);
+  box-shadow: var(--shadow-2);
+}
+
+.multitech-map-marker__pin-point {
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  rotate: 45deg;
+  border: 3px solid var(--color-surface);
+  background: var(--color-brand-strong);
+  box-shadow: var(--shadow-1);
+}
+
+.multitech-map-marker__avatar {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-surface);
+}
+
+.multitech-map-marker__chip {
+  z-index: 3;
+  margin-top: 4px;
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-ink-primary);
+  box-shadow: var(--shadow-1);
+}
+
+.multitech-map-marker__user {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.multitech-map-marker__user-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  height: 14px;
+  width: 14px;
+  translate: -50% -50%;
+  border: 3px solid var(--color-surface);
+  border-radius: 9999px;
+  background: var(--color-trust);
+  box-shadow: var(--shadow-1);
+}
+
+.multitech-map-marker__user-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-trust) 28%, transparent);
+  animation: multitech-user-halo 2.4s ease-out infinite;
+}
+
+@keyframes multitech-user-halo {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .multitech-map-marker__user-halo {
+    animation: none;
+    opacity: 0.35;
+    transform: scale(1.1);
+  }
+}
+
+.leaflet-tooltip.multitech-map-tooltip {
+  margin-top: -4px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink-primary);
+  box-shadow: var(--shadow-1);
+}
+
+.leaflet-tooltip.multitech-map-tooltip::before {
+  border-top-color: var(--color-hairline);
+}
+
+/* Attribution carte Leaflet : mention légale OSM uniquement, présentation discrète. */
+.multitech-leaflet-map .leaflet-control-attribution {
+  margin: 0;
+  padding: 2px 8px;
+  max-width: calc(100% - 12px);
+  border-radius: var(--radius-sm) 0 0 0;
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  color: var(--color-ink-muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.multitech-leaflet-map .leaflet-control-attribution a {
+  color: var(--color-trust);
+}
+
+/* Défilement discret — fond canvas, sans rail contrasté (auth, panneaux longs). */
+@layer utilities {
+  .scrollbar-integrated {
+    scrollbar-color: color-mix(in srgb, var(--color-ink-secondary) 28%, var(--color-canvas))
+      var(--color-canvas);
+    scrollbar-width: thin;
+  }
+
+  .scrollbar-integrated::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .scrollbar-integrated::-webkit-scrollbar-track {
+    background: var(--color-canvas);
+  }
+
+  .scrollbar-integrated::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-ink-secondary) 35%, var(--color-canvas));
+    border-radius: var(--radius-md);
+  }
+
+  .scrollbar-integrated::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--color-ink-secondary) 50%, var(--color-canvas));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

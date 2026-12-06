@@ -1,0 +1,153 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { OtpInput } from "@/components/ui/otp-input";
+import { AssistanceCard } from "@/features/auth/components/assistance-card";
+import { useCountdown } from "@/features/auth/hooks/use-countdown";
+import { maskEmail } from "@/features/auth/lib/mask-email";
+import { resolveAfterAuth } from "@/features/auth/lib/post-auth-redirect";
+import { bffOtpRequest, bffOtpVerify } from "@/features/auth/api/auth-bff";
+import { parseOtpMeta, useAuthFlowStore } from "@/features/auth/store/auth-flow";
+import { PushConsentGate } from "@/features/auth/components/push-consent";
+import { useRouter, Link } from "@/navigation";
+
+export function VerifyEmailScreen() {
+  const t = useTranslations("Auth");
+  const router = useRouter();
+  const email = useAuthFlowStore((s) => s.pendingEmail);
+  const purpose = useAuthFlowStore((s) => s.otpPurpose);
+  const meta = useAuthFlowStore((s) => s.otpMeta);
+  const setResetToken = useAuthFlowStore((s) => s.setResetToken);
+  const setOtpMeta = useAuthFlowStore((s) => s.setOtpMeta);
+  const returnTo = useAuthFlowStore((s) => s.returnTo);
+  const setReturnTo = useAuthFlowStore((s) => s.setReturnTo);
+
+  const [code, setCode] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [shakeKey, setShakeKey] = useState(0);
+  const [attempts, setAttempts] = useState(meta?.maxAttempts ?? 3);
+  const [submitting, setSubmitting] = useState(false);
+  const [resendPending, setResendPending] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(false);
+
+  const expiry = useCountdown(meta?.expiresInSeconds ?? 300);
+  const resend = useCountdown(meta?.resendAfterSeconds ?? 60, !submitting);
+
+  useEffect(() => {
+    if (!email) router.replace("/connexion");
+  }, [email, router]);
+
+  const verify = async (value: string) => {
+    if (!email || submitting) return;
+    if (expiry.expired) {
+      setError(t("otpExpired"));
+      return;
+    }
+    if (attempts <= 0) {
+      setError(t("otpAttemptsExhausted"));
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      const data = await bffOtpVerify({ email, purpose, code: value });
+      if (purpose === "password_reset" && data.reset_token) {
+        setResetToken(data.reset_token);
+        router.replace("/reinitialiser-mot-de-passe");
+        return;
+      }
+      if (data.user) {
+        const path = resolveAfterAuth(data.user, returnTo, {
+          adminPasswordChanged: useAuthFlowStore.getState().adminFirstPasswordDone,
+          adminTotpAcknowledged: useAuthFlowStore.getState().adminTotpAcknowledged,
+        });
+        setReturnTo(null);
+        setPushEnabled(data.user.role === "client" || data.user.role === "technician");
+        router.replace(path);
+      }
+    } catch (err) {
+      setAttempts((a) => Math.max(0, a - 1));
+      setError((err as Error).message || t("otpIncorrect"));
+      setShakeKey((k) => k + 1);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const resendCode = async () => {
+    if (!email || !resend.expired || resendPending) return;
+    setError(null);
+    setResendPending(true);
+    try {
+      const body = await bffOtpRequest({ email, purpose });
+      setOtpMeta(parseOtpMeta(body.otp, meta ?? undefined));
+      resend.reset(body.otp ? parseOtpMeta(body.otp).resendAfterSeconds : 60);
+      expiry.reset(body.otp ? parseOtpMeta(body.otp).expiresInSeconds : 300);
+      setAttempts(meta?.maxAttempts ?? 3);
+      setCode("");
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setResendPending(false);
+    }
+  };
+
+  if (!email) return null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="w-full space-y-3 lg:space-y-4"
+    >
+      <Card className="w-full">
+        <h1 className="text-center text-2xl font-bold">{t("verifyTitle")}</h1>
+        <p className="mt-2 text-center text-sm text-muted">
+          {t("verifySent")}{" "}
+          <span className="font-semibold text-ink-primary">{maskEmail(email)}</span>
+        </p>
+        <p className="mt-2 text-center text-[0.8125rem]">
+          <Link href="/inscription" className="font-semibold text-brand-strong">
+            {t("modifyEmail")}
+          </Link>
+        </p>
+        <div className="mt-4 lg:mt-6">
+          <OtpInput
+            value={code}
+            onChange={setCode}
+            onComplete={(v) => void verify(v)}
+            disabled={submitting || attempts <= 0 || expiry.expired}
+            error={error ?? undefined}
+            expiresInSeconds={expiry.seconds}
+            attemptsRemaining={attempts}
+            shakeKey={shakeKey}
+          />
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          className="mt-4 w-full"
+          loading={resendPending}
+          disabled={!resend.expired || submitting || resendPending}
+          onClick={() => void resendCode()}
+        >
+          {resend.expired
+            ? t("resendCode")
+            : t("resendWait", { seconds: resend.seconds })}
+        </Button>
+        <p className="mt-4 text-center text-[0.75rem] text-muted">{t("antiSpamHint")}</p>
+      </Card>
+      <AssistanceCard
+        title={t("assistTitle")}
+        description={t("assistBody")}
+        callLabel={t("assistCall")}
+        whatsappLabel={t("assistWhatsapp")}
+      />
+      <PushConsentGate enabled={pushEnabled} />
+    </motion.div>
+  );
+}

@@ -1,0 +1,219 @@
+"use client";
+
+import Image from "next/image";
+import { Link } from "@/navigation";
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { useSignedFileUrl } from "@/features/chat/hooks/use-signed-file-url";
+import {
+  useAdminCancelRequestMutation,
+  useAdminFlagRequestMutation,
+  useAdminRequestDetailQuery,
+} from "@/features/admin-console/hooks/use-admin-requests";
+import { useSpecialtiesQuery } from "@/features/admin-console/hooks/use-admin-referential";
+import { AdminLayout } from "./admin-layout";
+import { AdminQueryState } from "./admin-query-state";
+
+function RequestPhoto({ fileId }: { fileId: string }) {
+  const signed = useSignedFileUrl(fileId);
+  if (signed.isLoading || !signed.data?.url) {
+    return (
+      <div className="flex size-24 items-center justify-center rounded-md border border-hairline bg-canvas text-xs text-muted">
+        …
+      </div>
+    );
+  }
+  return (
+    <div className="relative size-24 overflow-hidden rounded-md border border-hairline">
+      <Image src={signed.data.url} alt="" fill className="object-cover" sizes="96px" />
+    </div>
+  );
+}
+
+export function ServiceRequestDetailScreen({ requestId }: { requestId: string }) {
+  const t = useTranslations("Admin.requests");
+  const detailQ = useAdminRequestDetailQuery(requestId);
+  const specialties = useSpecialtiesQuery();
+  const cancelM = useAdminCancelRequestMutation();
+  const flagM = useAdminFlagRequestMutation();
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [moderationReason, setModerationReason] = useState("");
+  const [confirmFlag, setConfirmFlag] = useState(false);
+
+  const specialtyLabel =
+    specialties.data?.find((s) => s.id === detailQ.data?.specialty_id)?.label ??
+    detailQ.data?.specialty_id;
+
+  const onFlag = async () => {
+    if (!moderationReason.trim()) return;
+    await flagM.mutateAsync({ requestId, reason: moderationReason.trim() });
+    setConfirmFlag(false);
+    setModerationReason("");
+  };
+
+  return (
+    <AdminLayout>
+      <div className="space-y-4">
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-sm text-muted">
+              <Link href="/admin/demandes" className="text-trust hover:underline">
+                {t("backList")}
+              </Link>
+            </p>
+            <h1 className="text-xl font-bold">{t("detailTitle")}</h1>
+            {detailQ.data ? (
+              <p className="text-sm text-muted">
+                {t("trackingLabel", { code: detailQ.data.tracking_code })}
+              </p>
+            ) : null}
+          </div>
+        </header>
+
+        <AdminQueryState
+          isLoading={detailQ.isLoading}
+          isError={detailQ.isError}
+          errorMessage={detailQ.error?.message}
+          onRetry={() => void detailQ.refetch()}
+        >
+          {detailQ.data ? (
+            <>
+              <Card className="grid gap-3 p-4 sm:grid-cols-2">
+                <dl className="space-y-2 text-sm">
+                  <div>
+                    <dt className="text-muted">{t("fieldStatus")}</dt>
+                    <dd className="font-semibold">{detailQ.data.status}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">{t("fieldSpecialty")}</dt>
+                    <dd className="font-semibold">{specialtyLabel}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">{t("fieldUrgency")}</dt>
+                    <dd className="font-semibold">{detailQ.data.urgency}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">{t("fieldMission")}</dt>
+                    <dd className="font-semibold">
+                      {detailQ.data.mission_status ?? t("noMission")}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">{t("fieldQuotes")}</dt>
+                    <dd className="font-semibold">{detailQ.data.quotes_count}</dd>
+                  </div>
+                </dl>
+                <dl className="space-y-2 text-sm">
+                  <div>
+                    <dt className="text-muted">{t("fieldPhone")}</dt>
+                    <dd className="font-semibold">{detailQ.data.phone ?? "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">{t("fieldEmail")}</dt>
+                    <dd className="font-semibold">{detailQ.data.email ?? "—"}</dd>
+                  </div>
+                  {detailQ.data.location ? (
+                    <div>
+                      <dt className="text-muted">{t("fieldLocation")}</dt>
+                      <dd className="font-semibold">
+                        {detailQ.data.location.latitude.toFixed(5)},{" "}
+                        {detailQ.data.location.longitude.toFixed(5)}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {detailQ.data.open_dispute ? (
+                    <p className="text-sm font-semibold text-warning">{t("openDispute")}</p>
+                  ) : null}
+                </dl>
+              </Card>
+
+              <Card className="p-4">
+                <h2 className="text-sm font-semibold">{t("fieldDescription")}</h2>
+                <p className="mt-2 whitespace-pre-wrap text-sm text-ink-secondary">
+                  {detailQ.data.description}
+                </p>
+              </Card>
+
+              {detailQ.data.photo_file_ids.length > 0 ? (
+                <Card className="p-4">
+                  <h2 className="text-sm font-semibold">{t("photos")}</h2>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {detailQ.data.photo_file_ids.map((id) => (
+                      <li key={id}>
+                        <RequestPhoto fileId={id} />
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              ) : null}
+
+              <Card className="flex flex-col gap-3 p-4">
+                <h2 className="text-sm font-semibold">{t("actionsTitle")}</h2>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={
+                      detailQ.data.status === "cancelled" || detailQ.data.status === "expired"
+                    }
+                    onClick={() => setConfirmCancel(true)}
+                  >
+                    {t("cancelRequest")}
+                  </Button>
+                  <Button type="button" variant="secondary" onClick={() => setConfirmFlag(true)}>
+                    {t("openModeration")}
+                  </Button>
+                  <Link
+                    href="/admin/litiges"
+                    className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] border border-hairline px-4 text-sm font-semibold text-trust"
+                  >
+                    {t("viewDisputes")}
+                  </Link>
+                  <Link
+                    href="/admin/moderation"
+                    className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] border border-hairline px-4 text-sm font-semibold text-trust"
+                  >
+                    {t("moderationQueue")}
+                  </Link>
+                </div>
+                <Textarea
+                  label={t("moderationReasonLabel")}
+                  value={moderationReason}
+                  onChange={(e) => setModerationReason(e.target.value)}
+                  placeholder={t("moderationReasonPlaceholder")}
+                />
+              </Card>
+            </>
+          ) : null}
+        </AdminQueryState>
+
+        <ConfirmDialog
+          open={confirmCancel}
+          title={t("cancelConfirmTitle")}
+          description={t("cancelConfirmDescription")}
+          confirmLabel={t("cancelConfirmAction")}
+          cancelLabel={t("cancelConfirmBack")}
+          onConfirm={async () => {
+            await cancelM.mutateAsync(requestId);
+            setConfirmCancel(false);
+          }}
+          onCancel={() => setConfirmCancel(false)}
+        />
+
+        <ConfirmDialog
+          open={confirmFlag}
+          title={t("flagConfirmTitle")}
+          description={t("flagConfirmDescription")}
+          confirmLabel={t("flagConfirmAction")}
+          cancelLabel={t("cancelConfirmBack")}
+          onConfirm={() => void onFlag()}
+          onCancel={() => setConfirmFlag(false)}
+        />
+      </div>
+    </AdminLayout>
+  );
+}
