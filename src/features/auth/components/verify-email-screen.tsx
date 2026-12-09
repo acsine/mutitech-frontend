@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,17 +9,20 @@ import { OtpInput } from "@/components/ui/otp-input";
 import { AssistanceCard } from "@/features/auth/components/assistance-card";
 import { useCountdown } from "@/features/auth/hooks/use-countdown";
 import { maskEmail } from "@/features/auth/lib/mask-email";
+import { navigateAfterAuth } from "@/features/auth/lib/navigate-after-auth";
 import { resolveAfterAuth } from "@/features/auth/lib/post-auth-redirect";
 import { syncTechnicianRegistrationAfterVerify } from "@/features/auth/lib/sync-technician-registration";
 import { apiFetch } from "@/lib/api/client";
 import { z } from "zod";
-import { bffOtpRequest, bffOtpVerify } from "@/features/auth/api/auth-bff";
+import { bffForgotPassword, bffOtpRequest, bffOtpVerify } from "@/features/auth/api/auth-bff";
+import { writePasswordResetSession } from "@/features/auth/lib/password-reset-session";
 import { parseOtpMeta, useAuthFlowStore } from "@/features/auth/store/auth-flow";
 import { PushConsentGate } from "@/features/auth/components/push-consent";
 import { useRouter, Link } from "@/navigation";
 
 export function VerifyEmailScreen() {
   const t = useTranslations("Auth");
+  const locale = useLocale();
   const router = useRouter();
   const email = useAuthFlowStore((s) => s.pendingEmail);
   const purpose = useAuthFlowStore((s) => s.otpPurpose);
@@ -60,6 +63,7 @@ export function VerifyEmailScreen() {
       const data = await bffOtpVerify({ email, purpose, code: value });
       if (purpose === "password_reset" && data.reset_token) {
         setResetToken(data.reset_token);
+        writePasswordResetSession(email, data.reset_token);
         router.replace("/reinitialiser-mot-de-passe");
         return;
       }
@@ -82,7 +86,7 @@ export function VerifyEmailScreen() {
         });
         setReturnTo(null);
         setPushEnabled(data.user.role === "client" || data.user.role === "technician");
-        router.replace(path);
+        navigateAfterAuth(path, locale, router);
       }
     } catch (err) {
       setAttempts((a) => Math.max(0, a - 1));
@@ -98,7 +102,10 @@ export function VerifyEmailScreen() {
     setError(null);
     setResendPending(true);
     try {
-      const body = await bffOtpRequest({ email, purpose });
+      const body =
+        purpose === "password_reset"
+          ? await bffForgotPassword(email)
+          : await bffOtpRequest({ email, purpose });
       setOtpMeta(parseOtpMeta(body.otp, meta ?? undefined));
       resend.reset(body.otp ? parseOtpMeta(body.otp).resendAfterSeconds : 60);
       expiry.reset(body.otp ? parseOtpMeta(body.otp).expiresInSeconds : 300);

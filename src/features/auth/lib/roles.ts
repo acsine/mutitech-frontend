@@ -76,3 +76,24 @@ export function scopeFromPath(pathname: string): RouteScope | null {
 export function isAuthScreen(pathname: string): boolean {
   return scopeFromPath(pathname) === "auth";
 }
+
+/** Vrai si la route est protégée par le middleware via le cookie refresh (aligné middleware.ts). */
+export function routeNeedsRefreshCookie(pathname: string): boolean {
+  const base = pathname.replace(/^\/(fr|en)/, "").split("?")[0] ?? pathname;
+  const scope = scopeFromPath(base);
+  if (scope && (scope === "technician" || scope === "admin")) {
+    return true;
+  }
+  const clientPrefixes = [
+    "/declarer",
+    "/demandes",
+    "/profil",
+    "/client",
+    "/messages",
+    "/notifications",
+    "/avis",
+  ];
+  return clientPrefixes.some(
+    (prefix) => base === prefix || base.startsWith(`${prefix}/`),
+  );
+}

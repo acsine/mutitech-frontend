@@ -11,6 +11,10 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { buildPasswordRules } from "@/features/auth/lib/password-rules";
 import { resetPasswordSchema } from "@/features/auth/schemas/auth";
 import { bffResetPassword } from "@/features/auth/api/auth-bff";
+import {
+  clearPasswordResetSession,
+  readPasswordResetSession,
+} from "@/features/auth/lib/password-reset-session";
 import { useAuthFlowStore } from "@/features/auth/store/auth-flow";
 import { useRouter, Link } from "@/navigation";
 
@@ -23,9 +27,14 @@ type ResetForm = {
 export function ResetPasswordScreen() {
   const t = useTranslations("Auth");
   const router = useRouter();
-  const email = useAuthFlowStore((s) => s.pendingEmail);
-  const resetToken = useAuthFlowStore((s) => s.resetToken);
+  const storeEmail = useAuthFlowStore((s) => s.pendingEmail);
+  const storeToken = useAuthFlowStore((s) => s.resetToken);
+  const setPendingEmail = useAuthFlowStore((s) => s.setPendingEmail);
+  const setResetToken = useAuthFlowStore((s) => s.setResetToken);
   const [error, setError] = useState<string | null>(null);
+  const [sessionBackup] = useState(() => readPasswordResetSession());
+  const email = storeEmail ?? sessionBackup?.pendingEmail ?? null;
+  const resetToken = storeToken ?? sessionBackup?.resetToken ?? null;
 
   const {
     handleSubmit,
@@ -36,6 +45,13 @@ export function ResetPasswordScreen() {
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { password: "", confirmPassword: "", email: email ?? "" },
   });
+
+  useEffect(() => {
+    if (sessionBackup && (!storeEmail || !storeToken)) {
+      setPendingEmail(sessionBackup.pendingEmail);
+      setResetToken(sessionBackup.resetToken);
+    }
+  }, [sessionBackup, setPendingEmail, setResetToken, storeEmail, storeToken]);
 
   useEffect(() => {
     if (!email || !resetToken) router.replace("/mot-de-passe-oublie");
@@ -52,6 +68,8 @@ export function ResetPasswordScreen() {
         reset_token: resetToken,
         new_password: values.password,
       });
+      clearPasswordResetSession();
+      useAuthFlowStore.getState().setResetToken(null);
       router.replace("/connexion");
     } catch (err) {
       setError((err as Error).message);

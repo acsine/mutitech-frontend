@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "@/navigation";
 import { homePathForRole, isClientRole } from "@/features/auth/lib/roles";
+import { useAuthReady } from "@/features/auth/hooks/use-auth-ready";
 import { useSessionStore } from "@/features/auth/store/session";
 
 /**
@@ -14,9 +15,10 @@ export function useClientOnlyAccess(): {
   isSessionPending: boolean;
 } {
   const router = useRouter();
+  const authReady = useAuthReady();
   const user = useSessionStore((s) => s.user);
 
-  const isSessionPending = user === null;
+  const isSessionPending = !authReady;
   const canAccess = user !== null && isClientRole(user.role);
 
   useEffect(() => {

@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -14,6 +14,7 @@ import { featureFlags } from "@/lib/config/feature-flags";
 import { bffLogin, bffOtpRequest } from "@/features/auth/api/auth-bff";
 import { loginSchema, type LoginValues } from "@/features/auth/schemas/auth";
 import { parseOtpMeta, useAuthFlowStore } from "@/features/auth/store/auth-flow";
+import { navigateAfterAuth } from "@/features/auth/lib/navigate-after-auth";
 import {
   resolveAfterAuth,
   sanitizeAuthReturnPath,
@@ -21,6 +22,7 @@ import {
 import { useRouter, Link } from "@/navigation";
 export function LoginScreen() {
   const t = useTranslations("Auth");
+  const locale = useLocale();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [lockSeconds, setLockSeconds] = useState<number | null>(null);
@@ -70,9 +72,23 @@ export function LoginScreen() {
         },
       );
       setReturnTo(null);
-      router.replace(path);
+      navigateAfterAuth(path, locale, router);
     } catch (error) {
       const err = error as Error & { status?: number; retryAfterSeconds?: number };
+      if (err.status === 503 || err.message.includes("indisponible")) {
+        setFormError(t("loginApiUnavailable"));
+        return;
+      }
+      if (err.status === 429) {
+        setFormError(
+          err.retryAfterSeconds
+            ? t("loginRateLimited", {
+                seconds: err.retryAfterSeconds,
+              })
+            : t("loginRateLimitedGeneric"),
+        );
+        return;
+      }
       if (err.status === 423 && err.retryAfterSeconds) {
         setLockSeconds(err.retryAfterSeconds);
         setFormError(
