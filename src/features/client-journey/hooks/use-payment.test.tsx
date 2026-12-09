@@ -66,7 +66,7 @@ describe("parsePayment", () => {
     });
     expect(row.remaining_xaf).toBe(6000);
     expect(row.test_mode).toBe(true);
-    expect(row.charges).toHaveLength(1);
-    expect(row.charges[0]?.booked_xaf).toBe(4000);
+    expect(row.charges ?? []).toHaveLength(1);
+    expect(row.charges?.[0]?.booked_xaf).toBe(4000);
   });
 });

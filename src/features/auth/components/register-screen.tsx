@@ -5,7 +5,12 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useForm, Controller, type DefaultValues } from "react-hook-form";
+import {
+  useForm,
+  Controller,
+  type DefaultValues,
+  type Resolver,
+} from "react-hook-form";
 import { AuthFormFrame } from "@/components/layout/auth-form-frame";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,6 +99,12 @@ function RegisterScreenForm({ role, returnTo, onRoleChange }: RegisterScreenForm
     [stepKeys, t],
   );
 
+  const resolver = useMemo((): Resolver<RegisterTechnicianValues> => {
+    const schema =
+      role === "technician" ? registerTechnicianSchema : registerClientSchema;
+    return zodResolver(schema) as unknown as Resolver<RegisterTechnicianValues>;
+  }, [role]);
+
   const {
     register,
     control,
@@ -103,9 +114,7 @@ function RegisterScreenForm({ role, returnTo, onRoleChange }: RegisterScreenForm
     trigger,
     formState: { errors, isSubmitting },
   } = useForm<RegisterTechnicianValues>({
-    resolver: zodResolver(
-      role === "technician" ? registerTechnicianSchema : registerClientSchema,
-    ),
+    resolver,
     mode: "onBlur",
     defaultValues: {
       display_name: "",
@@ -147,8 +156,8 @@ function RegisterScreenForm({ role, returnTo, onRoleChange }: RegisterScreenForm
         const cityRef = CAMEROON_CITIES.find((c) => c.id === parsed.data.city);
         seedTechnicianCandidatureDraft({
           ...parsed.data,
-          latitude: cityRef?.latitude,
-          longitude: cityRef?.longitude,
+          latitude: cityRef?.latitude ?? parsed.data.latitude,
+          longitude: cityRef?.longitude ?? parsed.data.longitude,
         });
       }
       const response = await bffRegister({
