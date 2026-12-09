@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api/client";
 import { technicianKeys } from "@/features/technician-workspace/api/keys";
 import { PILOT_CITIES } from "@/lib/referential/pilot-cities";
-import { ApiClientError } from "@/lib/api/problem";
 import { z } from "zod";
 
 const citySchema = z.array(
