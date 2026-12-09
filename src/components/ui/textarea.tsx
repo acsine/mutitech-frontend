@@ -2,32 +2,61 @@
 
 import type { TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
+import {
+  type FieldSize,
+  fieldControlClass,
+  fieldErrorClass,
+  fieldHintClass,
+  fieldLabelClass,
+  fieldWrapperClass,
+} from "@/components/ui/field-sizes";
 
+export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  label: string;
+  error?: string;
+  hint?: string;
+  fieldSize?: FieldSize;
+};
+
+/** Zone multiligne avec label, aide et accessibilité. */
 export function Textarea({
   label,
   error,
+  hint,
+  id,
   className,
+  fieldSize = "default",
   ...props
-}: TextareaHTMLAttributes<HTMLTextAreaElement> & {
-  label: string;
-  error?: string;
-}) {
-  const id = props.id ?? props.name;
+}: TextareaProps) {
+  const fieldId = id ?? props.name;
+  const errorId = error && fieldId ? `${fieldId}-error` : undefined;
+  const hintId = !error && hint && fieldId ? `${fieldId}-hint` : undefined;
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold">
+    <div className={fieldWrapperClass(fieldSize)}>
+      <label htmlFor={fieldId} className={fieldLabelClass(fieldSize)}>
         {label}
       </label>
       <textarea
-        id={id}
+        id={fieldId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={errorId ?? hintId}
         className={cn(
-          "min-h-[120px] w-full rounded-[var(--radius-md)] border border-hairline bg-surface px-3.5 py-3 text-[15px]",
-          error && "border-error",
+          "min-h-[120px] w-full resize-y rounded-[var(--radius-md)] border border-hairline bg-surface placeholder:text-placeholder focus:border-brand focus:ring-2 focus:ring-brand-tint",
+          fieldControlClass(fieldSize),
+          error && "border-error ring-2 ring-error-bg",
           className,
         )}
         {...props}
       />
-      {error ? <p className="text-[12px] text-error">{error}</p> : null}
+      {error ? (
+        <p id={errorId} className={fieldErrorClass(fieldSize)} role="alert">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={hintId} className={fieldHintClass(fieldSize)}>
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
