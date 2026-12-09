@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { bffHasRefreshCookie, bffRefreshSession } from "@/features/auth/api/auth-bff";
 import {
   getSessionActions,
-  sessionNeedsRefresh,
+  sessionShouldRefreshFromCookie,
   useSessionStore,
 } from "@/features/auth/store/session";
 
@@ -20,21 +20,25 @@ export function SessionHydrator() {
     ran.current = true;
 
     void (async () => {
-      const { accessToken, expiresAt } = useSessionStore.getState();
-      const hasCookie = await bffHasRefreshCookie();
+      try {
+        const { accessToken, expiresAt } = useSessionStore.getState();
+        const hasCookie = await bffHasRefreshCookie();
 
-      if (!hasCookie) {
-        if (accessToken || expiresAt) {
-          getSessionActions().clearSession();
+        if (!hasCookie) {
+          if (accessToken || expiresAt) {
+            getSessionActions().clearSession();
+          }
+          return;
         }
-        return;
-      }
 
-      if (!sessionNeedsRefresh(accessToken, expiresAt)) {
-        return;
-      }
+        if (!sessionShouldRefreshFromCookie(accessToken, expiresAt)) {
+          return;
+        }
 
-      await bffRefreshSession();
+        await bffRefreshSession();
+      } finally {
+        useSessionStore.getState().setAuthBootstrapDone(true);
+      }
     })();
   }, []);
 

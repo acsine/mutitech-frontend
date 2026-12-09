@@ -79,9 +79,9 @@
     }
   }
 
-  /** Hero accueil — hauteur stable SSR/client (évite mismatch Tailwind arbitraire en HMR). */
+  /** Hero accueil — mobile : hauteur au contenu ; bureau : plein écran sous le header. */
   .landing-hero-min-height {
-    min-height: min(520px, 88svh);
+    min-height: 0;
   }
 
   @media (min-width: 1024px) {
@@ -265,6 +265,34 @@
 
   .scrollbar-integrated::-webkit-scrollbar-thumb:hover {
     background: color-mix(in srgb, var(--color-ink-secondary) 50%, var(--color-canvas));
+  }
+
+  /* Barre quasi invisible au repos, un peu plus visible au survol du panneau. */
+  .scrollbar-subtle {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-ink-secondary) 16%, transparent) transparent;
+  }
+
+  .scrollbar-subtle:hover {
+    scrollbar-color: color-mix(in srgb, var(--color-ink-secondary) 32%, var(--color-canvas))
+      transparent;
+  }
+
+  .scrollbar-subtle::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .scrollbar-subtle::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-subtle::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-ink-secondary) 20%, transparent);
+    border-radius: 999px;
+  }
+
+  .scrollbar-subtle:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-ink-secondary) 38%, var(--color-canvas));
   }
 }
 

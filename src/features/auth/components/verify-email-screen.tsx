@@ -10,6 +10,9 @@ import { AssistanceCard } from "@/features/auth/components/assistance-card";
 import { useCountdown } from "@/features/auth/hooks/use-countdown";
 import { maskEmail } from "@/features/auth/lib/mask-email";
 import { resolveAfterAuth } from "@/features/auth/lib/post-auth-redirect";
+import { syncTechnicianRegistrationAfterVerify } from "@/features/auth/lib/sync-technician-registration";
+import { apiFetch } from "@/lib/api/client";
+import { z } from "zod";
 import { bffOtpRequest, bffOtpVerify } from "@/features/auth/api/auth-bff";
 import { parseOtpMeta, useAuthFlowStore } from "@/features/auth/store/auth-flow";
 import { PushConsentGate } from "@/features/auth/components/push-consent";
@@ -61,9 +64,21 @@ export function VerifyEmailScreen() {
         return;
       }
       if (data.user) {
+        const flow = useAuthFlowStore.getState();
+        if (data.user.role === "technician" || flow.registerRole === "technician") {
+          try {
+            const citiesRaw = await apiFetch<unknown>("/api/v1/referential/cities");
+            const cities = z
+              .array(z.object({ id: z.string(), name: z.string().optional() }))
+              .parse(citiesRaw);
+            await syncTechnicianRegistrationAfterVerify(cities);
+          } catch {
+            /* le technicien pourra compléter depuis /technicien/candidature */
+          }
+        }
         const path = resolveAfterAuth(data.user, returnTo, {
-          adminPasswordChanged: useAuthFlowStore.getState().adminFirstPasswordDone,
-          adminTotpAcknowledged: useAuthFlowStore.getState().adminTotpAcknowledged,
+          adminPasswordChanged: flow.adminFirstPasswordDone,
+          adminTotpAcknowledged: flow.adminTotpAcknowledged,
         });
         setReturnTo(null);
         setPushEnabled(data.user.role === "client" || data.user.role === "technician");

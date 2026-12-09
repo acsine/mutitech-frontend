@@ -12,8 +12,8 @@ import {
   type CandidatureListFilters,
 } from "@/features/admin-console/api/keys";
 import {
+  candidatureDetailSchema,
   candidatureListPageSchema,
-  candidatureSchema,
 } from "@/features/admin-console/api/parse";
 import type { CandidatureDecisionValues } from "@/features/admin-console/schemas/candidature-decision.schema";
 
@@ -35,23 +35,20 @@ export function useCandidaturesQuery(filters: CandidatureListFilters) {
   });
 }
 
-/** Recherche paginée jusqu'à trouver le dossier (pas d'endpoint détail dédié). */
 export function useCandidatureDetailQuery(userId: string) {
   return useQuery({
     queryKey: adminKeys.candidatureDetail(userId),
     queryFn: async () => {
-      let cursor: string | undefined;
-      for (let attempt = 0; attempt < 40; attempt += 1) {
-        const params = new URLSearchParams({ limit: "100" });
-        if (cursor) params.set("cursor", cursor);
-        const data = await apiFetch<unknown>(`/api/v1/admin/candidatures?${params}`);
-        const page = candidatureListPageSchema.parse(data);
-        const hit = page.items.find((item) => item.user_id === userId);
-        if (hit) return candidatureSchema.parse(hit);
-        if (!page.has_more || !page.next_cursor) break;
-        cursor = page.next_cursor;
+      const data = await apiFetch<unknown>(
+        `/api/v1/admin/candidatures/${encodeURIComponent(userId)}`,
+      );
+      return candidatureDetailSchema.parse(data);
+    },
+    retry: (failureCount, error) => {
+      if (error instanceof Error && error.message.toLowerCase().includes("introuvable")) {
+        return false;
       }
-      return null;
+      return failureCount < 2;
     },
   });
 }

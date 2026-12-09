@@ -21,8 +21,7 @@ export function MapPanel({
   className?: string;
 }) {
   const mapClassName =
-    className ??
-    "h-56 min-h-[280px] lg:h-72 lg:min-h-72";
+    className ?? "h-56 min-h-[17.5rem] sm:h-[min(50dvh,22rem)] lg:min-h-[28rem] lg:h-full";
 
   return (
     <LocationMap

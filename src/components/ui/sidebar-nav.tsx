@@ -23,9 +23,12 @@ function isNavActive(pathname: string, href: string, exact?: boolean): boolean {
 export function SidebarNav({
   items,
   ariaLabel,
+  onItemClick,
 }: {
   items: SidebarItem[];
   ariaLabel: string;
+  /** Ferme le tiroir mobile après navigation. */
+  onItemClick?: () => void;
 }) {
   const pathname = usePathname();
   return (
@@ -37,6 +40,7 @@ export function SidebarNav({
           <Link
             key={item.href}
             href={item.href}
+            onClick={onItemClick}
             className={cn(
               "flex min-h-11 items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-sm font-semibold transition-[color,background,box-shadow] duration-200",
               active

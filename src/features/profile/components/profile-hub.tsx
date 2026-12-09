@@ -19,6 +19,36 @@ import { splitDistrict } from "@/features/profile/lib/district";
 import { EditProfileForm } from "@/features/profile/components/edit-profile-form";
 import { AvatarPicker } from "@/features/profile/components/avatar-picker";
 import { LogoutButton } from "@/features/auth/components/logout-button";
+import { dispatchOpenNotifications } from "@/features/notifications";
+
+function HubAction({
+  icon,
+  title,
+  description,
+  onClick,
+}: {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-md)] border border-hairline bg-surface px-4 py-3 text-left transition-colors hover:bg-brand-surface"
+    >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-canvas text-trust">
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold text-ink-primary">{title}</span>
+        <span className="block text-xs text-muted">{description}</span>
+      </span>
+      <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
+    </button>
+  );
+}
 
 function HubLink({
   href,
@@ -106,11 +136,11 @@ export function ProfileHub({ profile }: { profile: UserProfile }) {
               title={t("messagesTitle")}
               description={t("messagesDescription")}
             />
-            <HubLink
-              href="/notifications"
+            <HubAction
               icon={<Bell className="size-4" aria-hidden />}
               title={t("alertsTitle")}
               description={t("alertsDescription")}
+              onClick={() => dispatchOpenNotifications()}
             />
             <HubLink
               href="/profil/notifications"

@@ -11,16 +11,20 @@ export function ConfirmDialog({
   cancelLabel = "Annuler",
   onConfirm,
   onCancel,
+  confirmLoading,
 }: {
   open: boolean;
   title: string;
   description: string;
   confirmLabel: string;
   cancelLabel?: string;
+  /** Force l’état chargement (ex. mutation TanStack en cours). */
+  confirmLoading?: boolean;
   onConfirm: () => void | Promise<void>;
   onCancel: () => void | Promise<void>;
 }) {
   const [confirming, setConfirming] = useState(false);
+  const busy = confirming || confirmLoading === true;
 
   useEffect(() => {
     if (!open) setConfirming(false);
@@ -45,7 +49,7 @@ export function ConfirmDialog({
           <Button
             variant="secondary"
             className="flex-1"
-            disabled={confirming}
+            disabled={busy}
             onClick={() => void Promise.resolve(onCancel())}
           >
             {cancelLabel}
@@ -53,8 +57,8 @@ export function ConfirmDialog({
           <Button
             variant="danger"
             className="flex-1"
-            loading={confirming}
-            disabled={confirming}
+            loading={busy}
+            disabled={busy}
             onClick={() => {
               setConfirming(true);
               void Promise.resolve(onConfirm()).finally(() => setConfirming(false));

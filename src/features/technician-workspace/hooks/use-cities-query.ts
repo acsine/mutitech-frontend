@@ -30,14 +30,8 @@ export function useTechnicianCitiesQuery() {
         const data = await apiFetch<unknown>("/api/v1/referential/cities");
         const parsed = citySchema.parse(data).filter((c) => c.active !== false);
         return parsed.length > 0 ? parsed : fallback;
-      } catch (error) {
-        if (
-          error instanceof ApiClientError &&
-          (error.status === 401 || error.status === 403)
-        ) {
-          return fallback;
-        }
-        throw error;
+      } catch {
+        return fallback;
       }
     },
   });

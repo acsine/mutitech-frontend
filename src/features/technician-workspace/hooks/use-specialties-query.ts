@@ -29,7 +29,8 @@ export function useSpecialtiesQuery() {
         ) {
           return pilot;
         }
-        throw error;
+        // Référentiel public : catalogue local si l’API est lente ou injoignable.
+        return pilot;
       }
     },
   });

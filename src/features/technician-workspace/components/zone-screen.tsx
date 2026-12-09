@@ -44,20 +44,16 @@ export function ZoneScreen() {
       radiusKm,
     });
     geo.setPosition(primary.latitude, primary.longitude);
-    geo.setRadiusKm(radiusKm);
   }, [zonesQ.data, draft, geo]);
 
   const lat = draft.zone.latitude ?? geo.latitude ?? 3.87;
   const lng = draft.zone.longitude ?? geo.longitude ?? 11.52;
-  const radius = clampServiceZoneRadiusKm(draft.zone.radiusKm ?? geo.radiusKm ?? 10);
+  const radius = clampServiceZoneRadiusKm(draft.zone.radiusKm ?? 10);
 
   const patchZone = (patch: Partial<{ latitude: number; longitude: number; radiusKm: number }>) => {
     draft.patchZone(patch);
     if (patch.latitude !== undefined && patch.longitude !== undefined) {
       geo.setPosition(patch.latitude, patch.longitude);
-    }
-    if (patch.radiusKm !== undefined) {
-      geo.setRadiusKm(patch.radiusKm);
     }
   };
 

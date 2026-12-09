@@ -1,16 +1,60 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Logo } from "@/components/ui/logo";
 import { BottomNav, type BottomNavItem } from "@/components/ui/bottom-nav";
 import { SidebarNav, type SidebarItem } from "@/components/ui/sidebar-nav";
-import { Link } from "@/navigation";
+import { Link, usePathname } from "@/navigation";
 import { AppBreadcrumbs } from "@/components/layout/app-breadcrumbs";
 import { cn } from "@/lib/cn";
 
+type WorkspaceSidebarProps = {
+  brandHref: string;
+  navItems: SidebarItem[];
+  navAriaLabel: string;
+  navSectionLabel?: string;
+  sidebarFooter?: ReactNode;
+  onNavigate?: () => void;
+};
+
+function WorkspaceSidebar({
+  brandHref,
+  navItems,
+  navAriaLabel,
+  navSectionLabel,
+  sidebarFooter,
+  onNavigate,
+}: WorkspaceSidebarProps) {
+  return (
+    <>
+      <div className="shrink-0 border-b border-hairline px-5 py-5">
+        <Link href={brandHref} className="inline-block" onClick={onNavigate}>
+          <Logo onDark={false} />
+        </Link>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col px-3 py-4">
+        {navSectionLabel ? (
+          <p className="mb-2 shrink-0 px-3 text-[11px] font-bold uppercase tracking-wider text-muted">
+            {navSectionLabel}
+          </p>
+        ) : null}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <SidebarNav items={navItems} ariaLabel={navAriaLabel} onItemClick={onNavigate} />
+        </div>
+        {sidebarFooter ? (
+          <div className="mt-4 shrink-0 border-t border-hairline pt-4">{sidebarFooter}</div>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
 /**
  * Coque bureau type ERP : barre latérale fixe + zone principale scrollable.
- * Mobile : navigation inférieure optionnelle (technicien).
+ * Mobile : tiroir latéral + navigation inférieure optionnelle (technicien).
  */
 export function WorkspaceShell({
   brandHref,
@@ -33,42 +77,86 @@ export function WorkspaceShell({
   topBarLeading?: ReactNode;
   children: ReactNode;
 }) {
+  const t = useTranslations("Common");
+  const pathname = usePathname();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const hasMobileNav = Boolean(mobileNavItems?.length);
   const showTopBar = topBarLeading || topBar;
+
+  const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
+
+  useEffect(() => {
+    closeMobileNav();
+  }, [pathname, closeMobileNav]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMobileNav();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileNavOpen, closeMobileNav]);
+
+  const sidebarProps: WorkspaceSidebarProps = {
+    brandHref,
+    navItems,
+    navAriaLabel,
+    navSectionLabel,
+    sidebarFooter,
+    onNavigate: closeMobileNav,
+  };
+
+  const menuButton = (
+    <button
+      type="button"
+      className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-hairline bg-canvas text-ink-primary hover:bg-brand-surface lg:hidden"
+      aria-expanded={mobileNavOpen}
+      aria-controls="workspace-mobile-nav"
+      aria-label={mobileNavOpen ? t("closeNavMenu") : t("openNavMenu")}
+      onClick={() => setMobileNavOpen((open) => !open)}
+    >
+      {mobileNavOpen ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+    </button>
+  );
 
   return (
     <div className="min-h-dvh bg-canvas lg:h-dvh lg:max-h-dvh lg:overflow-hidden">
       <div className="lg:grid lg:h-full lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="hidden flex-col overflow-hidden border-r border-hairline bg-surface shadow-[var(--shadow-1)] lg:flex lg:h-full lg:max-h-dvh">
-          <div className="shrink-0 border-b border-hairline px-5 py-5">
-            <Link href={brandHref} className="inline-block">
-              <Logo onDark={false} />
-            </Link>
-          </div>
-          <div className="flex min-h-0 flex-1 flex-col px-3 py-4">
-            {navSectionLabel ? (
-              <p className="mb-2 shrink-0 px-3 text-[11px] font-bold uppercase tracking-wider text-muted">
-                {navSectionLabel}
-              </p>
-            ) : null}
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-              <SidebarNav items={navItems} ariaLabel={navAriaLabel} />
-            </div>
-            {sidebarFooter ? (
-              <div className="mt-4 shrink-0 border-t border-hairline pt-4">{sidebarFooter}</div>
-            ) : null}
-          </div>
+          <WorkspaceSidebar {...sidebarProps} />
         </aside>
 
-        <div className="flex min-h-dvh flex-col lg:min-h-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain">
-          {showTopBar ? (
-            <div className="sticky top-0 z-30 shrink-0 border-b border-hairline bg-surface/95 px-4 py-3 backdrop-blur-md sm:px-6">
-              <div className="flex items-center justify-between gap-4">
-                <div className="min-w-0 flex-1">{topBarLeading}</div>
-                {topBar ? <div className="flex shrink-0 items-center gap-3">{topBar}</div> : null}
+        {mobileNavOpen ? (
+          <button
+            type="button"
+            className="fixed inset-0 z-40 bg-ink-primary/45 lg:hidden"
+            aria-label={t("closeNavMenu")}
+            onClick={closeMobileNav}
+          />
+        ) : null}
+
+        <aside
+          id="workspace-mobile-nav"
+          className={cn(
+            "fixed inset-y-0 left-0 z-50 flex w-[min(280px,88vw)] flex-col overflow-hidden border-r border-hairline bg-surface shadow-[var(--shadow-2)] transition-transform duration-200 ease-out lg:hidden",
+            mobileNavOpen ? "translate-x-0" : "pointer-events-none -translate-x-full",
+          )}
+          aria-hidden={!mobileNavOpen}
+        >
+          <WorkspaceSidebar {...sidebarProps} />
+        </aside>
+
+        <div className="scrollbar-subtle flex min-h-dvh flex-col lg:min-h-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain">
+          <div className="sticky top-0 z-30 shrink-0 border-b border-hairline bg-surface/95 px-4 py-3 backdrop-blur-md sm:px-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                {menuButton}
+                {showTopBar ? <div className="min-w-0 flex-1">{topBarLeading}</div> : null}
               </div>
+              {topBar ? <div className="flex shrink-0 items-center gap-3">{topBar}</div> : null}
             </div>
-          ) : null}
+          </div>
           <main
             id="contenu-principal"
             className={cn(

@@ -20,6 +20,7 @@ import { useSessionStore } from "@/features/auth/store/session";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import type { SidebarItem } from "@/components/ui/sidebar-nav";
 import { AdminGuard } from "./admin-guard";
+import { NotificationBellLink } from "@/features/notifications";
 
 function AdminUserChip() {
   const user = useSessionStore((s) => s.user);
@@ -71,7 +72,12 @@ function AdminShellContent({ children }: { children: ReactNode }) {
           {t("workspaceTitle")}
         </p>
       }
-      topBar={<AdminUserChip />}
+      topBar={
+        <>
+          <NotificationBellLink />
+          <AdminUserChip />
+        </>
+      }
     >
       {children}
     </WorkspaceShell>

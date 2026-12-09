@@ -12,7 +12,9 @@ export function SecureDocumentViewer({ fileId }: { fileId: string }) {
   const reducedMotion = useReducedMotion();
   const query = useAdminSignedFileUrl(fileId);
 
-  const isPdf = query.data?.url.toLowerCase().includes(".pdf");
+  const isPdf =
+    query.data?.url.toLowerCase().includes(".pdf") ||
+    query.data?.url.toLowerCase().includes("application%2Fpdf");
 
   return (
     <AdminQueryState

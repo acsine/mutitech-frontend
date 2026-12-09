@@ -5,9 +5,10 @@ import { apiFetch } from "@/lib/api/client";
 import { notificationKeys } from "@/features/notifications/api/keys";
 import { parseNotificationList } from "@/features/notifications/api/parse";
 
-export function useNotificationsInfinite() {
+export function useNotificationsInfinite(enabled = true) {
   return useInfiniteQuery({
     queryKey: notificationKeys.list(),
+    enabled,
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }) => {
       const params = new URLSearchParams();

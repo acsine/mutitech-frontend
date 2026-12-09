@@ -139,7 +139,7 @@ export function HomeScreen() {
             aria-hidden
           />
           {/* Contenu hero statique : évite mismatch d’hydratation (framer + HMR). */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center px-5 py-16 text-center sm:px-8 lg:px-[clamp(1.5rem,6vw,5rem)]">
+          <div className="relative z-10 flex flex-col items-center px-5 py-8 text-center sm:px-8 sm:py-10 lg:absolute lg:inset-0 lg:z-auto lg:justify-center lg:py-16 lg:px-[clamp(1.5rem,6vw,5rem)]">
             <div className="flex w-full max-w-[34rem] flex-col items-center sm:max-w-3xl lg:max-w-5xl xl:max-w-6xl 2xl:max-w-[76rem]">
               <div className="mb-4 lg:hidden">
                 <Logo onDark />
@@ -152,7 +152,7 @@ export function HomeScreen() {
               </Tag>
               <h1
                 id="hero-title"
-                className="mt-5 w-full text-balance text-4xl font-bold leading-[1.08] text-white sm:text-5xl lg:text-[clamp(2.75rem,4.2vw,4.75rem)]"
+                className="mt-4 w-full text-balance text-3xl font-bold leading-[1.1] text-white sm:mt-5 sm:text-5xl lg:text-[clamp(2.75rem,4.2vw,4.75rem)]"
               >
                 {t.rich("heroTitle", {
                   accent: (chunks) => (
@@ -160,10 +160,10 @@ export function HomeScreen() {
                   ),
                 })}
               </h1>
-              <p className="mt-4 w-full text-pretty text-lg leading-relaxed text-white/90 sm:text-xl lg:text-[clamp(1.125rem,1.6vw,1.625rem)] lg:leading-relaxed">
+              <p className="mt-3 w-full text-pretty text-base leading-relaxed text-white/90 sm:mt-4 sm:text-xl lg:text-[clamp(1.125rem,1.6vw,1.625rem)] lg:leading-relaxed">
                 {t("heroLead")}
               </p>
-              <div className="mt-8 flex w-full flex-col gap-3 sm:flex-row sm:justify-center lg:mt-10 lg:gap-4">
+              <div className="mt-6 flex w-full flex-col gap-3 sm:mt-8 sm:flex-row sm:justify-center lg:mt-10 lg:gap-4">
                 <ButtonLink
                   href={declareHref}
                   fullWidth
@@ -200,10 +200,10 @@ export function HomeScreen() {
                   </ButtonLink>
                 </div>
               ) : null}
-              <p className="mt-6 w-full text-pretty text-base text-white/80 sm:text-lg lg:mt-8 lg:text-xl">
+              <p className="mt-4 w-full text-pretty text-sm text-white/80 sm:mt-6 sm:text-lg lg:mt-8 lg:text-xl">
                 {t("subtitle")}
               </p>
-              <p className="mt-2 w-full text-sm font-medium text-white/70 lg:text-base">
+              <p className="mt-1 hidden w-full text-sm font-medium text-white/70 sm:block lg:text-base">
                 {t("heroImageCaption")}
               </p>
             </div>

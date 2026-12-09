@@ -7,10 +7,12 @@ import {
   AttributionControl,
   MapContainer,
   Marker,
-  TileLayer,
   useMap,
   useMapEvents,
 } from "react-leaflet";
+import { MapBasemapControl } from "@/components/map/map-basemap-control";
+import { MapBasemapLayers } from "@/components/map/map-basemap-layers";
+import { useMapBasemap } from "@/components/map/use-map-basemap";
 import type { MapMarker } from "@/components/map/map-types";
 import "leaflet/dist/leaflet.css";
 
@@ -76,7 +78,7 @@ function MapClickPlacePin({
 }
 
 /**
- * Carte Leaflet + tuiles OpenStreetMap (fiable sans clé API).
+ * Carte Leaflet — fond satellite par défaut (relief, bâtiments, végétation).
  */
 export function MapCanvas({
   center,
@@ -94,13 +96,15 @@ export function MapCanvas({
   className?: string;
 }) {
   const canInteract = interactive !== false;
+  const [basemap, setBasemap] = useMapBasemap();
   const safeCenter = isValidCenter(center) ? center : FALLBACK_CENTER;
   const position: [number, number] = [safeCenter.latitude, safeCenter.longitude];
+  const mapZoom = basemap === "satellite" ? 16 : 14;
 
   return (
     <div
       className={cn(
-        "multitech-leaflet-map relative z-0 h-56 w-full min-h-52 overflow-hidden rounded-[var(--radius-lg)] border border-hairline lg:h-72 lg:min-h-72",
+        "multitech-leaflet-map relative z-0 h-full min-h-52 w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline",
         className,
       )}
       role="region"
@@ -108,18 +112,18 @@ export function MapCanvas({
     >
       <MapContainer
         center={position}
-        zoom={13}
+        zoom={mapZoom}
         scrollWheelZoom={canInteract}
         dragging={canInteract}
         attributionControl={false}
         className="size-full [&_.leaflet-container]:size-full [&_.leaflet-container]:rounded-[inherit]"
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributeurs'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        {/* prefix=false : pas de logo / lien Leaflet ; mention OSM requise par la licence des tuiles. */}
+        <MapBasemapLayers basemap={basemap} />
+        {/* prefix=false : pas de logo Leaflet ; attributions des fournisseurs de tuiles. */}
         <AttributionControl prefix={false} position="bottomright" />
+        <div className="leaflet-top leaflet-left mt-2 ml-2 !pointer-events-none">
+          <MapBasemapControl value={basemap} onChange={setBasemap} />
+        </div>
         <Marker
           position={position}
           icon={pinIcon}

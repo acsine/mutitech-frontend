@@ -37,10 +37,16 @@ describe("candidatureZoneSchema", () => {
 });
 
 describe("candidatureDocumentsSchema", () => {
-  it("exige une pièce d’identité", () => {
+  it("exige le recto et le verso CNI", () => {
     expect(candidatureDocumentsSchema.safeParse({ identityFileIds: [] }).success).toBe(
       false,
     );
+    expect(
+      candidatureDocumentsSchema.safeParse({ identityFileIds: ["a"] }).success,
+    ).toBe(false);
+    expect(
+      candidatureDocumentsSchema.safeParse({ identityFileIds: ["a", "b"] }).success,
+    ).toBe(true);
   });
 });
 

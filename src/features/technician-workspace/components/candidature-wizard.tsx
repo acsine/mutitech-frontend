@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { resolveCandidatureCityId } from "@/features/auth/lib/resolve-candidature-city-id";
 import { useRouter } from "@/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, CloudUpload } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -43,7 +44,14 @@ import {
 import { useTechnicianCitiesQuery } from "@/features/technician-workspace/hooks/use-cities-query";
 import { useSpecialtiesQuery } from "@/features/technician-workspace/hooks/use-specialties-query";
 import { useFileUpload } from "@/features/technician-workspace/hooks/use-file-upload";
+import { ValidatedFileField } from "@/components/ui/validated-file-field";
+import {
+  validateIdentityDocumentBeforeUpload,
+  validateProfilePhotoBeforeUpload,
+} from "@/lib/files/validate-upload-file";
 import { canEditCandidature } from "@/features/technician-workspace/lib/status";
+import { useTechnicianDocumentsQuery } from "@/features/technician-workspace/hooks/use-technician-documents";
+import { StoredFilePreview } from "@/features/technician-workspace/components/stored-file-preview";
 
 const STEPS = ["identity", "zone", "skills", "documents", "review"] as const;
 
@@ -78,6 +86,18 @@ export function CandidatureWizard() {
       cityId: draft.identity.cityId ?? profileQ.data?.city_id ?? "",
     },
   });
+
+  useEffect(() => {
+    const cities = citiesQ.data;
+    if (!cities?.length) return;
+    const current = draft.identity.cityId ?? identityForm.getValues("cityId");
+    const resolved = resolveCandidatureCityId(current, cities);
+    if (resolved && resolved !== current) {
+      identityForm.setValue("cityId", resolved);
+      draft.patchIdentity({ cityId: resolved });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- résolution unique quand le référentiel villes arrive
+  }, [citiesQ.data]);
 
   const zoneDefaults: CandidatureZoneValues = {
     latitude: draft.zone.latitude ?? 3.87,
@@ -167,6 +187,7 @@ export function CandidatureWizard() {
 
   const onPhoto = useCallback(
     async (file: File) => {
+      validateProfilePhotoBeforeUpload(file);
       const fileId = await photoUpload.uploadFile(file);
       identityForm.setValue("photoFileId", fileId, { shouldValidate: true });
       draft.patchIdentity({ photoFileId: fileId });
@@ -423,92 +444,101 @@ function DocumentsStep({
 }) {
   const t = useTranslations("Technician.candidature");
   const draft = useCandidatureDraftStore();
-  const idUpload = useFileUpload("identity", "doc-identity");
+  const profileQ = useTechnicianProfileQuery();
+  const docsQ = useTechnicianDocumentsQuery(Boolean(profileQ.data));
+  const idFrontUpload = useFileUpload("identity", "doc-identity-front");
+  const idBackUpload = useFileUpload("identity", "doc-identity-back");
   const diplomaUpload = useFileUpload("diploma", "doc-diploma");
   const portfolioUpload = useFileUpload("other", "doc-portfolio");
 
-  const pushId = async (file: File) => {
-    const fileId = await idUpload.uploadFile(file);
-    const ids = [...(draft.documents.identityFileIds ?? []), fileId];
-    draft.patchDocuments({ identityFileIds: ids });
+  const setIdentityIds = (front: string, back: string) => {
+    draft.patchDocuments({ identityFileIds: [front, back] });
   };
+
+  const identityDocs =
+    docsQ.data?.filter((d) => d.doc_type === "identity") ?? [];
+  const hasUploadedFiles =
+    Boolean(profileQ.data?.photo_file_id) || identityDocs.length !== 0;
 
   return (
     <div className="flex flex-col gap-4">
-      <DocField
-        label={t("docIdentity")}
-        onFile={pushId}
-        progress={idUpload.progress}
-        uploading={idUpload.isUploading}
+      {hasUploadedFiles ? (
+        <Card className="space-y-3 p-4">
+          <p className="text-sm font-semibold text-ink-primary">{t("uploadedTitle")}</p>
+          {profileQ.data?.photo_file_id ? (
+            <div className="space-y-1">
+              <p className="text-xs text-muted">{t("photo")}</p>
+              <StoredFilePreview fileId={profileQ.data.photo_file_id} />
+            </div>
+          ) : null}
+          {identityDocs.map((doc, index) => (
+            <StoredFilePreview
+              key={doc.file_id}
+              fileId={doc.file_id}
+              label={
+                index === 0 ? t("docCniFront") : index === 1 ? t("docCniBack") : t("docIdentity")
+              }
+            />
+          ))}
+        </Card>
+      ) : null}
+      <ValidatedFileField
+        label={t("docCniFront")}
+        accept="image/jpeg,image/png,image/webp,application/pdf"
+        uploading={idFrontUpload.isUploading}
+        progress={idFrontUpload.progress}
+        onValidateAndSelect={async (file) => {
+          validateIdentityDocumentBeforeUpload(file);
+          const fileId = await idFrontUpload.uploadFile(file);
+          const back = draft.documents.identityFileIds?.[1];
+          if (back) setIdentityIds(fileId, back);
+          else draft.patchDocuments({ identityFileIds: [fileId] });
+        }}
       />
-      <DocField
+      <ValidatedFileField
+        label={t("docCniBack")}
+        accept="image/jpeg,image/png,image/webp,application/pdf"
+        uploading={idBackUpload.isUploading}
+        progress={idBackUpload.progress}
+        onValidateAndSelect={async (file) => {
+          validateIdentityDocumentBeforeUpload(file);
+          const fileId = await idBackUpload.uploadFile(file);
+          const front = draft.documents.identityFileIds?.[0];
+          if (front) setIdentityIds(front, fileId);
+          else draft.patchDocuments({ identityFileIds: [fileId] });
+        }}
+      />
+      <ValidatedFileField
         label={t("docDiploma")}
         optional
-        onFile={async (file) => {
+        accept="image/jpeg,image/png,image/webp,application/pdf"
+        uploading={diplomaUpload.isUploading}
+        progress={diplomaUpload.progress}
+        onValidateAndSelect={async (file) => {
+          validateIdentityDocumentBeforeUpload(file);
           const fileId = await diplomaUpload.uploadFile(file);
           draft.patchDocuments({
             diplomaFileIds: [...(draft.documents.diplomaFileIds ?? []), fileId],
           });
         }}
-        progress={diplomaUpload.progress}
-        uploading={diplomaUpload.isUploading}
       />
-      <DocField
+      <ValidatedFileField
         label={t("docPortfolio")}
         optional
-        onFile={async (file) => {
+        accept="image/jpeg,image/png,image/webp,application/pdf"
+        uploading={portfolioUpload.isUploading}
+        progress={portfolioUpload.progress}
+        onValidateAndSelect={async (file) => {
+          validateIdentityDocumentBeforeUpload(file);
           const fileId = await portfolioUpload.uploadFile(file);
           draft.patchDocuments({
             portfolioFileIds: [...(draft.documents.portfolioFileIds ?? []), fileId],
           });
         }}
-        progress={portfolioUpload.progress}
-        uploading={portfolioUpload.isUploading}
       />
       <Button type="button" loading={loading} onClick={onContinue}>
         {t("continue")}
       </Button>
-    </div>
-  );
-}
-
-function DocField({
-  label,
-  optional,
-  onFile,
-  progress,
-  uploading,
-}: {
-  label: string;
-  optional?: boolean;
-  onFile: (file: File) => void | Promise<void>;
-  progress: number;
-  uploading: boolean;
-}) {
-  return (
-    <div className="rounded-md border border-hairline p-3">
-      <p className="text-[13px] font-semibold">
-        {label}
-        {optional ? " (optionnel)" : null}
-      </p>
-      <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-sm text-trust">
-        <CloudUpload className="size-4" aria-hidden />
-        <input
-          type="file"
-          className="sr-only"
-          accept="image/jpeg,image/png,application/pdf"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void onFile(file);
-          }}
-        />
-        Choisir un fichier
-      </label>
-      {uploading ? (
-        <p className="text-[12px] text-muted" aria-live="polite">
-          Envoi {Math.round(progress * 100)} %
-        </p>
-      ) : null}
     </div>
   );
 }

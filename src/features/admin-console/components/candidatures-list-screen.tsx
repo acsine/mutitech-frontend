@@ -87,6 +87,7 @@ export function CandidaturesListScreen() {
             onChange={(e) => setStatus(e.target.value)}
           >
             <option value="">{t("filterAll")}</option>
+            <option value="draft">{t("statusDraft")}</option>
             <option value="pending">{t("statusPending")}</option>
             <option value="validated">{t("statusValidated")}</option>
             <option value="refused">{t("statusRefused")}</option>

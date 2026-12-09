@@ -8,6 +8,13 @@ export type OtpDeliveryMeta = {
   maxAttempts: number;
 };
 
+export type TechnicianRegistrationFileKey = "photo" | "identityFront" | "identityBack";
+
+export type TechnicianRegistrationFiles = Record<
+  TechnicianRegistrationFileKey,
+  File | null
+>;
+
 type AuthFlowState = {
   pendingEmail: string | null;
   otpPurpose: OtpPurpose;
@@ -22,6 +29,13 @@ type AuthFlowState = {
   adminTotpAcknowledged: boolean;
   /** Cible post-inscription / connexion (ex. /declarer). */
   returnTo: string | null;
+  /** Fichiers choisis à l’inscription technicien (upload après vérification e-mail). */
+  technicianRegistrationFiles: TechnicianRegistrationFiles;
+  setTechnicianRegistrationFile: (
+    key: TechnicianRegistrationFileKey,
+    file: File | null,
+  ) => void;
+  clearTechnicianRegistrationFiles: () => void;
   setPendingEmail: (email: string) => void;
   setOtpPurpose: (purpose: OtpPurpose) => void;
   setOtpMeta: (meta: OtpDeliveryMeta) => void;
@@ -53,6 +67,26 @@ export const useAuthFlowStore = create<AuthFlowState>((set) => ({
   adminFirstPasswordDone: false,
   adminTotpAcknowledged: false,
   returnTo: null,
+  technicianRegistrationFiles: {
+    photo: null,
+    identityFront: null,
+    identityBack: null,
+  },
+  setTechnicianRegistrationFile: (key, file) =>
+    set((state) => ({
+      technicianRegistrationFiles: {
+        ...state.technicianRegistrationFiles,
+        [key]: file,
+      },
+    })),
+  clearTechnicianRegistrationFiles: () =>
+    set({
+      technicianRegistrationFiles: {
+        photo: null,
+        identityFront: null,
+        identityBack: null,
+      },
+    }),
   setPendingEmail: (email) => set({ pendingEmail: email }),
   setOtpPurpose: (purpose) => set({ otpPurpose: purpose }),
   setOtpMeta: (meta) => set({ otpMeta: meta }),
@@ -74,6 +108,11 @@ export const useAuthFlowStore = create<AuthFlowState>((set) => ({
       adminFirstPasswordDone: false,
       adminTotpAcknowledged: false,
       returnTo: null,
+      technicianRegistrationFiles: {
+        photo: null,
+        identityFront: null,
+        identityBack: null,
+      },
     }),
 }));
 

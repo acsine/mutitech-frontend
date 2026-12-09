@@ -31,7 +31,9 @@ export const candidatureSkillsSchema = z.object({
 });
 
 export const candidatureDocumentsSchema = z.object({
-  identityFileIds: z.array(z.string()).min(1, "Joignez au moins une pièce d’identité."),
+  identityFileIds: z
+    .array(z.string())
+    .min(2, "Joignez le recto et le verso de votre CNI."),
   diplomaFileIds: z.array(z.string()).default([]),
   portfolioFileIds: z.array(z.string()).default([]),
 });

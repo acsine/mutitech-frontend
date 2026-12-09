@@ -77,6 +77,20 @@ export function ServiceRequestsListScreen() {
       sortable: true,
     },
     {
+      id: "quotes",
+      header: t("colQuotes"),
+      accessor: (r) => String(r.quotes_count),
+      sortable: true,
+      cell: (r) =>
+        r.quotes_count > 0 ? (
+          <span className="inline-flex min-h-7 items-center rounded-full bg-brand-surface px-2.5 text-xs font-semibold text-brand-strong">
+            {t("quotesBadge", { count: r.quotes_count })}
+          </span>
+        ) : (
+          "—"
+        ),
+    },
+    {
       id: "created",
       header: t("colCreated"),
       accessor: (r) => new Date(r.created_at).toLocaleString("fr-FR"),

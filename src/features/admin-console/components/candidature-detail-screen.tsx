@@ -32,69 +32,192 @@ export function CandidatureDetailScreen({ userId }: { userId: string }) {
   const [pendingValues, setPendingValues] = useState<CandidatureDecisionValues | null>(
     null,
   );
+  const [decisionError, setDecisionError] = useState<string | null>(null);
+  const [decisionSuccess, setDecisionSuccess] = useState<string | null>(null);
 
   const form = useForm<CandidatureDecisionValues>({
     resolver: zodResolver(candidatureDecisionSchema),
+    mode: "onBlur",
     defaultValues: { decision: "hold", reason: "" },
   });
 
-  const onSubmit = form.handleSubmit((values) => {
-    setPendingValues(values);
-    setConfirmOpen(true);
-  });
+  const onSubmit = form.handleSubmit(
+    (values) => {
+      setDecisionError(null);
+      setDecisionSuccess(null);
+      setPendingValues(values);
+      setConfirmOpen(true);
+    },
+    () => {
+      setDecisionError(t("decisionFormInvalid"));
+    },
+  );
 
   const runDecision = async () => {
     if (!pendingValues) return;
-    await mutation.mutateAsync({ userId, body: pendingValues });
-    setConfirmOpen(false);
-    setPendingValues(null);
-    form.reset({ decision: pendingValues.decision, reason: "" });
+    setDecisionError(null);
+    try {
+      await mutation.mutateAsync({ userId, body: pendingValues });
+      setConfirmOpen(false);
+      setPendingValues(null);
+      setDecisionSuccess(t("decisionSaved"));
+      form.reset({ decision: pendingValues.decision, reason: "" });
+      await detail.refetch();
+    } catch (error) {
+      setDecisionError((error as Error).message || t("decisionFailed"));
+    }
   };
+
+  const data = detail.data;
+  const identityDocs =
+    data?.documents.filter((doc) => doc.doc_type === "identity") ?? [];
+  const otherDocs =
+    data?.documents.filter((doc) => doc.doc_type !== "identity") ?? [];
 
   return (
     <AdminLayout>
       <AdminQueryState
         isLoading={detail.isLoading}
         isError={detail.isError}
-        isEmpty={!detail.isLoading && detail.data === null}
+        isEmpty={!detail.isLoading && !detail.isError && data === undefined}
         emptyTitle={t("notFoundTitle")}
         emptyDescription={t("notFoundDescription")}
         errorMessage={detail.error?.message}
         onRetry={() => void detail.refetch()}
       >
-        {detail.data ? (
+        {data ? (
           <motion.div
             className="space-y-4"
             initial={reducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
           >
             <header>
-              <h1 className="text-xl font-bold">{detail.data.display_name}</h1>
+              <h1 className="text-xl font-bold">{data.display_name}</h1>
               <Tag tone="neutral" className="mt-2">
-                {detail.data.status}
+                {data.status}
               </Tag>
             </header>
 
             <Card className="space-y-2 p-4 text-sm">
+              <h2 className="text-base font-semibold">{t("sectionContact")}</h2>
+              <p>
+                <span className="font-semibold">{t("fieldEmail")} :</span> {data.email}
+              </p>
+              <p>
+                <span className="font-semibold">{t("fieldCity")} :</span>{" "}
+                {data.account_city ?? "—"}
+              </p>
+              <p>
+                <span className="font-semibold">{t("fieldDistrict")} :</span>{" "}
+                {data.district ?? "—"}
+              </p>
+            </Card>
+
+            <Card className="space-y-2 p-4 text-sm">
+              <h2 className="text-base font-semibold">{t("sectionProfile")}</h2>
               <p>
                 <span className="font-semibold">{t("experience")} :</span>{" "}
-                {detail.data.years_experience}
+                {data.years_experience}
               </p>
-              {detail.data.refusal_reason ? (
+              {data.bio ? (
+                <p>
+                  <span className="font-semibold">{t("fieldBio")} :</span> {data.bio}
+                </p>
+              ) : null}
+              {data.specialties.length > 0 ? (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {data.specialties.map((spec) => (
+                    <Tag key={spec.id} tone="brand">
+                      {spec.label}
+                    </Tag>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted">{t("noSpecialties")}</p>
+              )}
+              {data.service_zone ? (
+                <p className="text-muted">
+                  {t("fieldZone", {
+                    lat: data.service_zone.latitude?.toFixed(4) ?? "—",
+                    lng: data.service_zone.longitude?.toFixed(4) ?? "—",
+                    km: data.service_zone.radius_km ?? "—",
+                  })}
+                </p>
+              ) : (
+                <p className="text-muted">{t("noZone")}</p>
+              )}
+              {data.submitted_at ? (
+                <p>
+                  <span className="font-semibold">{t("fieldSubmitted")} :</span>{" "}
+                  {new Date(data.submitted_at).toLocaleString("fr-FR")}
+                </p>
+              ) : null}
+              {data.refusal_reason ? (
                 <p className="text-muted">
                   <span className="font-semibold">{t("lastReason")} :</span>{" "}
-                  {detail.data.refusal_reason}
+                  {data.refusal_reason}
                 </p>
               ) : null}
             </Card>
 
-            {detail.data.photo_file_id ? (
-              <SecureDocumentViewer fileId={detail.data.photo_file_id} />
-            ) : (
-              <Card className="p-4 text-sm text-muted">{t("noPhoto")}</Card>
-            )}
+            <div className="space-y-2">
+              <h2 className="text-base font-semibold">{t("sectionPhoto")}</h2>
+              {data.photo_file_id ? (
+                <SecureDocumentViewer fileId={data.photo_file_id} />
+              ) : (
+                <Card className="p-4 text-sm text-muted">{t("noPhoto")}</Card>
+              )}
+            </div>
 
-            <Card className="space-y-3 p-4">
+            <div className="space-y-3">
+              <h2 className="text-base font-semibold">{t("sectionIdentity")}</h2>
+              {identityDocs.length === 0 ? (
+                <Card className="p-4 text-sm text-muted">{t("noIdentity")}</Card>
+              ) : (
+                identityDocs.map((doc, index) => (
+                  <div key={doc.file_id} className="space-y-1">
+                    <p className="text-sm font-medium text-ink-secondary">
+                      {index === 0 ? t("cniFront") : index === 1 ? t("cniBack") : t("cniOther")}
+                    </p>
+                    <SecureDocumentViewer fileId={doc.file_id} />
+                  </div>
+                ))
+              )}
+            </div>
+
+            {otherDocs.length > 0 ? (
+              <div className="space-y-3">
+                <h2 className="text-base font-semibold">{t("sectionOtherDocs")}</h2>
+                {otherDocs.map((doc) => (
+                  <div key={doc.file_id} className="space-y-1">
+                    <p className="text-sm font-medium capitalize text-ink-secondary">
+                      {doc.doc_type}
+                    </p>
+                    <SecureDocumentViewer fileId={doc.file_id} />
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            {decisionSuccess ? (
+              <p
+                className="rounded-[var(--radius-md)] bg-success-bg px-4 py-3 text-sm text-success"
+                role="status"
+              >
+                {decisionSuccess}
+              </p>
+            ) : null}
+
+            <Card className="relative space-y-3 p-4">
+              {mutation.isPending ? (
+                <p
+                  className="absolute inset-0 z-10 flex items-center justify-center rounded-[var(--radius-lg)] bg-surface/80 text-sm font-medium text-ink-primary"
+                  role="status"
+                  aria-live="polite"
+                >
+                  {t("decisionSaving")}
+                </p>
+              ) : null}
               <h2 className="text-base font-semibold">{t("decisionTitle")}</h2>
               <form className="space-y-3" onSubmit={onSubmit} noValidate>
                 <Select
@@ -125,7 +248,16 @@ export function CandidatureDetailScreen({ userId }: { userId: string }) {
                   rows={4}
                   required
                 />
-                <Button type="submit" loading={mutation.isPending} disabled={mutation.isPending}>
+                {decisionError ? (
+                  <p className="text-sm text-error" role="alert">
+                    {decisionError}
+                  </p>
+                ) : null}
+                <Button
+                  type="submit"
+                  loading={mutation.isPending}
+                  disabled={mutation.isPending}
+                >
                   {t("submitDecision")}
                 </Button>
               </form>
@@ -137,8 +269,14 @@ export function CandidatureDetailScreen({ userId }: { userId: string }) {
               description={t("confirmDescription")}
               confirmLabel={t("confirmAction")}
               cancelLabel={t("confirmCancel")}
-              onConfirm={() => void runDecision()}
-              onCancel={() => setConfirmOpen(false)}
+              confirmLoading={mutation.isPending}
+              onConfirm={() => runDecision()}
+              onCancel={() => {
+                if (!mutation.isPending) {
+                  setConfirmOpen(false);
+                  setPendingValues(null);
+                }
+              }}
             />
           </motion.div>
         ) : null}

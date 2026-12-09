@@ -28,6 +28,11 @@ const clientSchema = z.object({
     .enum(["true", "false"])
     .default("true")
     .transform((v) => v === "true"),
+  NEXT_PUBLIC_PAYMENT_TEST_MODE: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  NEXT_PUBLIC_PAYMENT_TEST_CHARGE_XAF: z.coerce.number().int().min(1).default(100),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
 });
 
@@ -60,6 +65,8 @@ function readClientEnv() {
     NEXT_PUBLIC_PAYMENT_COMMISSION_BPS: process.env.NEXT_PUBLIC_PAYMENT_COMMISSION_BPS,
     NEXT_PUBLIC_PAYMENT_SIMPLE_MODE_ENABLED:
       process.env.NEXT_PUBLIC_PAYMENT_SIMPLE_MODE_ENABLED,
+    NEXT_PUBLIC_PAYMENT_TEST_MODE: process.env.NEXT_PUBLIC_PAYMENT_TEST_MODE,
+    NEXT_PUBLIC_PAYMENT_TEST_CHARGE_XAF: process.env.NEXT_PUBLIC_PAYMENT_TEST_CHARGE_XAF,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
   });
 }

@@ -11,6 +11,7 @@ import { useSessionStore } from "@/features/auth/store/session";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { buildDeclareHref } from "@/features/client-journey/lib/declare-entry";
+import { NotificationBellLink } from "@/features/notifications";
 
 export function ClientShell({
   children,
@@ -58,11 +59,20 @@ export function ClientShell({
       declareHref={declareHref}
       declareLabel={tHome("declareCta")}
       authSlot={authSlot}
+      bellSlot={user ? <NotificationBellLink /> : null}
       overlay={layout === "landing"}
     />
   );
 
   return (
+    <>
+    {user ? (
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-end p-3 lg:hidden">
+        <div className="pointer-events-auto">
+          <NotificationBellLink className="bg-surface/95 shadow-[var(--shadow-1)] backdrop-blur-sm" />
+        </div>
+      </div>
+    ) : null}
     <AppShell
       navItems={nav}
       layout={layout === "wide" ? "wide" : layout}
@@ -70,5 +80,6 @@ export function ClientShell({
     >
       {children}
     </AppShell>
+    </>
   );
 }

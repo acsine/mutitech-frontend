@@ -51,6 +51,7 @@ const requestListSchema = z.object({
       urgency: z.string(),
       description: z.string(),
       tracking_code: z.string(),
+      quotes_count: z.number().int().nonnegative().optional().default(0),
       created_at: z.string(),
       expires_at: z.string(),
     }),
@@ -59,20 +60,29 @@ const requestListSchema = z.object({
   has_more: z.boolean().optional(),
 });
 
+const quotePartLineSchema = z.object({
+  label: z.string(),
+  amount_xaf: z.number(),
+});
+
+const quoteItemSchema = z.object({
+  id: z.string(),
+  request_id: z.string(),
+  technician_user_id: z.string(),
+  labor_xaf: z.number(),
+  parts_xaf: z.number(),
+  delay_hours: z.number(),
+  total_xaf: z.number(),
+  valid_until: z.string(),
+  status: z.string(),
+  technician_message: z.string().nullable().optional(),
+  parts_breakdown: z.array(quotePartLineSchema).optional().default([]),
+  warranty_days: z.number().nullable().optional(),
+  travel_included: z.boolean().optional().default(true),
+});
+
 const quoteListSchema = z.object({
-  items: z.array(
-    z.object({
-      id: z.string(),
-      request_id: z.string(),
-      technician_user_id: z.string(),
-      labor_xaf: z.number(),
-      parts_xaf: z.number(),
-      delay_hours: z.number(),
-      total_xaf: z.number(),
-      valid_until: z.string(),
-      status: z.string(),
-    }),
-  ),
+  items: z.array(quoteItemSchema),
 });
 
 const requestDetailSchema = z.object({
@@ -92,8 +102,23 @@ const requestDetailSchema = z.object({
   phone: z.string().nullable().optional(),
   email: z.string().nullable().optional(),
   photo_file_ids: z.array(z.string()).max(10).optional().default([]),
+  quotes_count: z.number().int().nonnegative().optional().default(0),
   created_at: z.string(),
   expires_at: z.string(),
+});
+
+const paymentChargeSchema = z.object({
+  id: z.string(),
+  requested_xaf: z.number(),
+  provider_amount_xaf: z.number(),
+  booked_xaf: z.number(),
+  commission_xaf: z.number(),
+  net_xaf: z.number(),
+  status: z.string(),
+  provider_reference: z.string().nullable().optional(),
+  test_mode: z.boolean(),
+  created_at: z.string(),
+  confirmed_at: z.string().nullable().optional(),
 });
 
 const paymentSchema = z.object({
@@ -101,6 +126,12 @@ const paymentSchema = z.object({
   mission_id: z.string(),
   request_id: z.string(),
   amount_xaf: z.number(),
+  due_xaf: z.number().optional().default(0),
+  paid_xaf: z.number().optional().default(0),
+  remaining_xaf: z.number().optional().default(0),
+  min_charge_xaf: z.number().optional().default(1),
+  provider_charged_xaf: z.number().optional().default(0),
+  test_mode: z.boolean().optional().default(false),
   commission_xaf: z.number(),
   net_xaf: z.number(),
   refunded_xaf: z.number(),
@@ -110,6 +141,7 @@ const paymentSchema = z.object({
   provider_reference: z.string().nullable().optional(),
   dispute_frozen: z.boolean(),
   hold_release_at: z.string().nullable().optional(),
+  charges: z.array(paymentChargeSchema).optional().default([]),
   created_at: z.string(),
   confirmed_at: z.string().nullable().optional(),
   released_at: z.string().nullable().optional(),

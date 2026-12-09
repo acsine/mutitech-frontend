@@ -80,6 +80,11 @@ export function TechnicianWalletScreen() {
         <Card className="flex flex-col gap-2 p-5">
           <p className="text-sm text-muted">{t("balanceLabel")}</p>
           <p className="text-3xl font-bold text-ink-primary">{formatXaf(wallet.balance_xaf)}</p>
+          {wallet.held_xaf > 0 ? (
+            <p className="text-[13px] text-muted">
+              {t("heldLabel")} : {formatXaf(wallet.held_xaf)}
+            </p>
+          ) : null}
           <p className="text-[13px] text-muted">
             {t("commissionHint", { percent: commissionPercent })}
           </p>

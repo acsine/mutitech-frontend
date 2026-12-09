@@ -1,8 +1,6 @@
 import { z } from "zod";
-import {
-  getCameroonPhoneIssue,
-  normalizeCameroonPhoneForApi,
-} from "@/lib/phone/cameroon-phone";
+import { getCameroonPhoneIssue } from "@/lib/phone/cameroon-phone";
+import { cameroonPhoneFieldSchema } from "@/lib/phone/cameroon-phone-field";
 import { getOptionalEmailIssue } from "@/lib/email/email-field";
 
 export const declarationStepCategorySchema = z.object({
@@ -26,29 +24,7 @@ export const declarationStepLocationSchema = z.object({
   landmarkNote: z.string().max(200).optional(),
 });
 
-const phoneFieldSchema = z
-  .string()
-  .superRefine((value, ctx) => {
-    const issue = getCameroonPhoneIssue(value);
-    if (issue === "required") {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Indiquez votre numéro de téléphone." });
-      return;
-    }
-    if (issue === "incomplete") {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Le numéro doit comporter 9 chiffres après +237.",
-      });
-      return;
-    }
-    if (issue === "invalid") {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Numéro camerounais invalide (commence par 2 ou 6–9).",
-      });
-    }
-  })
-  .transform((value) => normalizeCameroonPhoneForApi(value));
+const phoneFieldSchema = cameroonPhoneFieldSchema;
 
 const emailFieldSchema = z.string().superRefine((value, ctx) => {
   const issue = getOptionalEmailIssue(value);

@@ -1,20 +1,28 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { FileImage, SlidersHorizontal } from "lucide-react";
+import { Clock, FileImage, MapPin, SlidersHorizontal } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tag } from "@/components/ui/tag";
+import { Tag, type TagTone } from "@/components/ui/tag";
 import { useSignedFileUrl } from "@/features/chat/hooks/use-signed-file-url";
 import { LocationPrivacyHint } from "@/features/technician-workspace/components/location-privacy-hint";
 import { useRequestDetailQuery } from "@/features/technician-workspace/hooks/use-request-detail";
 import { useSpecialtiesQuery } from "@/features/technician-workspace/hooks/use-specialties-query";
 
+function urgencyTagTone(urgency: string): TagTone {
+  const value = urgency.toLowerCase();
+  if (value === "urgent" || value === "critical" || value === "high") {
+    return "warning";
+  }
+  return "neutral";
+}
+
 function RequestPhotoTile({ fileId, alt }: { fileId: string; alt: string }) {
   const signed = useSignedFileUrl(fileId);
   const frame =
-    "relative size-28 shrink-0 overflow-hidden rounded-[var(--radius-md)] border border-hairline bg-canvas sm:size-32";
+    "relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-md)] border border-hairline bg-canvas sm:aspect-square";
 
   if (signed.isLoading) {
     return <Skeleton className={frame} aria-hidden />;
@@ -70,12 +78,40 @@ export function NearbyRequestDetailSheet({
   const photos = detail?.photo_file_ids ?? [];
   const obfuscated = detail?.location?.obfuscated !== false;
 
+  const urgencyKey = (() => {
+    const value = detail?.urgency.toLowerCase() ?? "";
+    if (value === "urgent" || value === "critical" || value === "high") {
+      return "urgencyUrgent" as const;
+    }
+    return "urgencyNormal" as const;
+  })();
+
+  const footer = detail ? (
+    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
+      <Button type="button" variant="secondary" className="sm:min-w-[9rem]" onClick={onClose}>
+        {t("detailClose")}
+      </Button>
+      <Button type="button" className="sm:min-w-[11rem]" onClick={onQuote}>
+        <SlidersHorizontal className="size-4" aria-hidden />
+        {t("sendQuote")}
+      </Button>
+    </div>
+  ) : null;
+
   return (
-    <BottomSheet open={open} title={t("detailTitle")} onClose={onClose}>
+    <BottomSheet
+      open={open}
+      title={t("detailTitle")}
+      size="wide"
+      closeLabel={t("detailClose")}
+      onClose={onClose}
+      footer={footer}
+    >
       {detailQ.isLoading ? (
-        <div className="flex flex-col gap-3" aria-busy>
-          <Skeleton className="h-24 w-full rounded-[var(--radius-md)]" />
-          <Skeleton className="h-16 w-full rounded-[var(--radius-md)]" />
+        <div className="flex flex-col gap-4" aria-busy>
+          <Skeleton className="h-6 w-40 rounded-[var(--radius-md)]" />
+          <Skeleton className="h-28 w-full rounded-[var(--radius-md)]" />
+          <Skeleton className="h-20 w-full rounded-[var(--radius-md)]" />
         </div>
       ) : null}
       {detailQ.isError ? (
@@ -87,20 +123,33 @@ export function NearbyRequestDetailSheet({
         </div>
       ) : null}
       {detail ? (
-        <div className="flex flex-col gap-4">
-          {distanceM != null ? (
-            <p className="text-sm text-muted">
-              {t("distance", { km: (distanceM / 1000).toFixed(1) })}
-              {estimatedMinutes != null
-                ? ` · ${t("eta", { minutes: estimatedMinutes })}`
-                : null}
-            </p>
-          ) : null}
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-4 text-sm">
+              {distanceM != null ? (
+                <span className="inline-flex items-center gap-2 font-semibold text-ink-primary">
+                  <MapPin className="size-4 shrink-0 text-brand-strong" aria-hidden />
+                  {t("distance", { km: (distanceM / 1000).toFixed(1) })}
+                </span>
+              ) : null}
+              {estimatedMinutes != null ? (
+                <span className="inline-flex items-center gap-2 text-muted">
+                  <Clock className="size-4 shrink-0" aria-hidden />
+                  {t("eta", { minutes: estimatedMinutes })}
+                </span>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Tag tone="trust">{specialtyLabel ?? detail.specialty_id}</Tag>
+              <Tag tone={urgencyTagTone(detail.urgency)}>{t(urgencyKey)}</Tag>
+            </div>
+          </div>
 
-          <div className="space-y-2">
-            <Tag tone="trust">{specialtyLabel ?? detail.specialty_id}</Tag>
-            <p className="text-[12px] font-semibold uppercase text-warning">{detail.urgency}</p>
-            <p className="text-sm leading-relaxed text-ink-primary">{detail.description}</p>
+          <div className="rounded-[var(--radius-lg)] border border-hairline bg-canvas px-4 py-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
+              {t("detailDescriptionLabel")}
+            </h3>
+            <p className="mt-2 text-base leading-relaxed text-ink-primary">{detail.description}</p>
           </div>
 
           <LocationPrivacyHint obfuscated={obfuscated} />
@@ -115,7 +164,7 @@ export function NearbyRequestDetailSheet({
             {photos.length === 0 ? (
               <p className="mt-2 text-sm text-muted">{t("detailNoPhotos")}</p>
             ) : (
-              <ul className="mt-2 flex gap-2 overflow-x-auto pb-1">
+              <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {photos.map((fileId) => (
                   <li key={fileId}>
                     <RequestPhotoTile fileId={fileId} alt={t("detailPhotoAlt")} />
@@ -124,11 +173,6 @@ export function NearbyRequestDetailSheet({
               </ul>
             )}
           </section>
-
-          <Button type="button" fullWidth onClick={onQuote}>
-            <SlidersHorizontal className="size-4" aria-hidden />
-            {t("sendQuote")}
-          </Button>
         </div>
       ) : null}
     </BottomSheet>

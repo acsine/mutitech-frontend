@@ -9,6 +9,7 @@ import {
 import {
   adminRequestDetailSchema,
   adminRequestListPageSchema,
+  adminRequestQuotesSchema,
 } from "@/features/admin-console/api/parse";
 
 export function useAdminRequestsQuery(
@@ -28,6 +29,45 @@ export function useAdminRequestsQuery(
     },
     getNextPageParam: (last) =>
       last.has_more && last.next_cursor ? last.next_cursor : undefined,
+  });
+}
+
+export function useAdminRequestQuotesQuery(requestId: string, enabled = true) {
+  return useQuery({
+    queryKey: [...adminKeys.all, "request", requestId, "quotes"],
+    enabled,
+    queryFn: async () => {
+      const data = await apiFetch<unknown>(
+        `/api/v1/admin/requests/${requestId}/quotes`,
+      );
+      return adminRequestQuotesSchema.parse(data).items;
+    },
+  });
+}
+
+export function useAdminAssignTechnicianMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { requestId: string; technicianUserId: string }) => {
+      const data = await apiFetch<unknown>(
+        `/api/v1/admin/requests/${input.requestId}/assign`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ technician_user_id: input.technicianUserId }),
+        },
+      );
+      return adminRequestDetailSchema.parse(data);
+    },
+    onSuccess: async (_data, variables) => {
+      await qc.invalidateQueries({ queryKey: [...adminKeys.all, "requests"] });
+      await qc.invalidateQueries({
+        queryKey: adminKeys.requestDetail(variables.requestId),
+      });
+      await qc.invalidateQueries({
+        queryKey: [...adminKeys.all, "request", variables.requestId, "quotes"],
+      });
+    },
   });
 }
 

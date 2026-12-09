@@ -21,12 +21,19 @@ import { useMissionClientActions } from "@/features/client-journey/hooks/use-mis
 import { MISSION_STATUS } from "@/features/client-journey/lib/status";
 import { apiFetch } from "@/lib/api/client";
 import { RequestDetailVisual } from "@/features/client-journey/components/request-detail-visual";
+import { QuoteCardsList } from "@/features/client-journey/components/quote-cards-list";
+import { useQuotesQuery } from "@/features/client-journey/hooks/use-quotes";
+import { usePaymentQuery } from "@/features/client-journey/hooks/use-payment";
+import { isLaborPaymentSettled } from "@/features/client-journey/lib/labor-payment";
 
 export function RequestDetailScreen({ requestId }: { requestId: string }) {
   const t = useTranslations("ClientJourney.requestDetail");
   const { canAccess, isSessionPending } = useClientOnlyAccess();
   const detailQ = useRequestDetailQuery(requestId, canAccess);
+  const quotesQ = useQuotesQuery(requestId, canAccess);
   const missionQ = useMissionForRequest(requestId, canAccess);
+  const quotesCount =
+    quotesQ.data?.length ?? detailQ.data?.quotes_count ?? 0;
   const actions = useMissionClientActions(requestId);
   const [disputeReason, setDisputeReason] = useState("");
 
@@ -37,6 +44,8 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
   });
 
   const mission = missionQ.data;
+  const paymentQ = usePaymentQuery(requestId, canAccess && Boolean(mission));
+  const laborPaid = isLaborPaymentSettled(paymentQ.data);
 
   return (
     <ClientShell>
@@ -46,6 +55,7 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
         isError={canAccess && detailQ.isError}
         onRetry={() => {
           void detailQ.refetch();
+          void quotesQ.refetch();
           void missionQ.refetch();
         }}
       >
@@ -67,8 +77,20 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <ButtonLink href={`/demandes/${requestId}/devis`} variant="secondary">
+                <ButtonLink
+                  href={`/demandes/${requestId}/devis`}
+                  variant="secondary"
+                  className="relative"
+                >
                   {t("quotesCta")}
+                  {quotesCount > 0 ? (
+                    <Tag
+                      tone="brand"
+                      className="ml-2 inline-flex min-h-6 min-w-6 items-center justify-center px-2 text-xs"
+                    >
+                      {quotesCount}
+                    </Tag>
+                  ) : null}
                 </ButtonLink>
                 <ButtonLink href={`/demandes/${requestId}/paiement`} variant="secondary">
                   {t("paymentCta")}
@@ -87,8 +109,20 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
               </div>
             </Card>
             {mission ? (
-              <Card className="space-y-3 p-4">
-                <h2 className="text-sm font-semibold">{t("timeline")}</h2>
+              <Card className="space-y-4 p-4 sm:p-5">
+                {!laborPaid ? (
+                  <div
+                    className="rounded-[var(--radius-lg)] border border-warning/40 bg-warning-bg px-4 py-3"
+                    role="status"
+                  >
+                    <p className="text-sm font-semibold text-ink-primary">{t("laborPaymentRequiredTitle")}</p>
+                    <p className="mt-1 text-sm text-muted">{t("laborPaymentRequiredBody")}</p>
+                    <ButtonLink href={`/demandes/${requestId}/paiement`} className="mt-3 w-full sm:w-auto">
+                      {t("laborPaymentCta")}
+                    </ButtonLink>
+                  </div>
+                ) : null}
+                <h2 className="text-base font-bold text-ink-primary">{t("timeline")}</h2>
                 <MissionTimeline currentStatus={mission.status} />
                 {mission.status === MISSION_STATUS.completed ? (
                   <Button
@@ -100,35 +134,53 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
                     {t("confirmWork")}
                   </Button>
                 ) : null}
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold" htmlFor="dispute-reason">
-                    {t("reportProblem")}
-                  </label>
-                  <Textarea
-                    label={t("reportProblem")}
-                    id="dispute-reason"
-                    value={disputeReason}
-                    onChange={(e) => setDisputeReason(e.target.value)}
-                    rows={3}
-                  />
-                  <Button
-                    type="button"
-                    variant="danger"
-                    fullWidth
-                    disabled={disputeReason.trim().length < 10}
-                    loading={actions.openDispute.isPending}
-                    onClick={() =>
-                      void actions.openDispute.mutateAsync({
-                        mission_id: mission.id,
-                        reason: disputeReason.trim(),
-                      })
-                    }
-                  >
-                    {t("submitDispute")}
-                  </Button>
-                </div>
+                {mission.status !== MISSION_STATUS.closed &&
+                mission.status !== MISSION_STATUS.cancelled ? (
+                  <div className="space-y-2 border-t border-hairline pt-4">
+                    <p className="text-sm font-semibold text-ink-primary">{t("reportProblem")}</p>
+                    <Textarea
+                      label={t("reportProblem")}
+                      id="dispute-reason"
+                      value={disputeReason}
+                      onChange={(e) => setDisputeReason(e.target.value)}
+                      rows={4}
+                    />
+                    <Button
+                      type="button"
+                      variant="danger"
+                      fullWidth
+                      disabled={disputeReason.trim().length < 10}
+                      loading={actions.openDispute.isPending}
+                      onClick={() =>
+                        void actions.openDispute.mutateAsync({
+                          mission_id: mission.id,
+                          reason: disputeReason.trim(),
+                        })
+                      }
+                    >
+                      {t("submitDispute")}
+                    </Button>
+                  </div>
+                ) : null}
               </Card>
             ) : null}
+            <Card className="space-y-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold">
+                  {mission ? t("quotesSectionAfterAccept") : t("quotesSectionTitle")}
+                </h2>
+                {quotesCount > 0 ? (
+                  <Tag tone="brand">
+                    {t("quotesBadge", { count: quotesCount })}
+                  </Tag>
+                ) : null}
+              </div>
+              <QuoteCardsList
+                requestId={requestId}
+                quotes={quotesQ.data ?? []}
+                interactive={!mission}
+              />
+            </Card>
           </div>
         ) : null}
       </ClientQueryState>

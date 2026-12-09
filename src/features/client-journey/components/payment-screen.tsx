@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Header } from "@/components/ui/header";
 import { Card } from "@/components/ui/card";
@@ -16,6 +16,7 @@ import {
 import { useClientOnlyAccess } from "@/features/client-journey/hooks/use-client-only-access";
 import { clientEnv } from "@/lib/env";
 import { PAYMENT_STATUS } from "@/features/client-journey/lib/status";
+import { validateChargeAmount } from "@/features/client-journey/lib/labor-payment";
 
 export function PaymentScreen({ requestId }: { requestId: string }) {
   const t = useTranslations("ClientJourney.payment");
@@ -23,14 +24,33 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
   const paymentQ = usePaymentQuery(requestId, canAccess);
   const { initiate, declareSimple, createPaymentKey } = usePaymentMutations(requestId);
   const [phone, setPhone] = useState("");
+  const [chargeAmount, setChargeAmount] = useState("");
+  const [amountError, setAmountError] = useState<string | null>(null);
   const [paymentKey, setPaymentKey] = useState<string | null>(null);
 
   const simpleMode = clientEnv.NEXT_PUBLIC_PAYMENT_SIMPLE_MODE_ENABLED;
+  const testModeUi = clientEnv.NEXT_PUBLIC_PAYMENT_TEST_MODE;
   const payment = paymentQ.data;
+
+  const remaining = payment?.remaining_xaf ?? payment?.amount_xaf ?? 0;
+  const minCharge = payment?.min_charge_xaf ?? 1;
+  const due = payment?.due_xaf || payment?.amount_xaf || 0;
+  const paid = payment?.paid_xaf ?? 0;
+
+  useEffect(() => {
+    if (remaining > 0) {
+      setChargeAmount(String(remaining));
+      setPaymentKey(null);
+    }
+  }, [payment?.id, remaining]);
 
   const isWaiting =
     payment?.status === PAYMENT_STATUS.awaitingProvider ||
     payment?.status === PAYMENT_STATUS.pending;
+  const canPayMore =
+    remaining > 0 &&
+    payment?.status !== PAYMENT_STATUS.released &&
+    !isWaiting;
 
   return (
     <ClientShell>
@@ -47,12 +67,30 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
       >
         {payment ? (
           <div className="mt-4 space-y-4">
+            {(testModeUi || payment.test_mode) && canPayMore ? (
+              <p
+                className="rounded-[var(--radius-lg)] border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-ink-primary"
+                role="status"
+              >
+                {t("testModeBanner", {
+                  charge: clientEnv.NEXT_PUBLIC_PAYMENT_TEST_CHARGE_XAF,
+                  amount: Number.parseInt(chargeAmount, 10) || remaining,
+                })}
+              </p>
+            ) : null}
             <Card className="space-y-2 p-4">
               <Tag tone="trust">
                 {t(`status.${payment.status}`, { default: payment.status })}
               </Tag>
+              <p className="text-sm text-muted">{t("laborAmountLabel")}</p>
               <p className="text-lg font-bold">
-                {t("amount", { value: payment.amount_xaf })}
+                {t("dueLabel")} : {due} XAF
+              </p>
+              <p className="text-sm text-muted">
+                {t("paidLabel")} : {paid} XAF
+              </p>
+              <p className="text-sm font-semibold text-ink-primary">
+                {t("remainingLabel")} : {remaining} XAF
               </p>
               <p className="text-sm text-muted">{t("mode", { mode: payment.mode })}</p>
               {payment.provider_reference ? (
@@ -65,9 +103,15 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
                   {t("waiting")}
                 </p>
               ) : null}
-              {payment.status === PAYMENT_STATUS.confirmed ||
-              payment.status === PAYMENT_STATUS.held ||
-              payment.status === PAYMENT_STATUS.released ? (
+              {paid > 0 && remaining > 0 ? (
+                <p className="text-sm text-success" role="status">
+                  {t("partialSuccess", { remaining })}
+                </p>
+              ) : null}
+              {remaining <= 0 &&
+              (payment.status === PAYMENT_STATUS.confirmed ||
+                payment.status === PAYMENT_STATUS.held ||
+                payment.status === PAYMENT_STATUS.released) ? (
                 <p className="text-sm text-success" role="status">
                   {t("success")}
                 </p>
@@ -90,6 +134,33 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
                 </div>
               ) : null}
             </Card>
+            {(payment.charges ?? []).length > 0 ? (
+              <Card className="space-y-2 p-4">
+                <p className="text-sm font-semibold">{t("chargesTitle")}</p>
+                <ul className="space-y-2">
+                  {(payment.charges ?? []).map((charge) => (
+                    <li key={charge.id} className="text-sm">
+                      <Tag tone="trust">
+                        {t(`status.${charge.status}`, { default: charge.status })}
+                      </Tag>{" "}
+                      {charge.requested_xaf} XAF
+                      {charge.booked_xaf > 0 ? (
+                        <span className="ml-2 text-xs text-muted">
+                          {t("chargeBooked", { value: charge.booked_xaf })}
+                        </span>
+                      ) : null}
+                      {charge.provider_amount_xaf > 0 ? (
+                        <span className="ml-2 text-xs text-muted">
+                          {t("chargeDebited", { value: charge.provider_amount_xaf })}
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            ) : (
+              <p className="text-sm text-muted">{t("chargesEmpty")}</p>
+            )}
             {simpleMode && payment.mode === "simple" ? (
               <Button
                 type="button"
@@ -100,8 +171,20 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
                 {t("declareSimple")}
               </Button>
             ) : null}
-            {!simpleMode || payment.mode !== "simple" ? (
+            {(!simpleMode || payment.mode !== "simple") && canPayMore ? (
               <Card className="space-y-2 p-4">
+                <Input
+                  label={t("chargeAmountLabel")}
+                  id="charge-amount"
+                  inputMode="numeric"
+                  value={chargeAmount}
+                  hint={t("chargeAmountHint", { min: minCharge })}
+                  error={amountError ?? undefined}
+                  onChange={(e) => {
+                    setChargeAmount(e.target.value);
+                    setAmountError(null);
+                  }}
+                />
                 <Input
                   label={t("phoneLabel")}
                   id="momo-phone"
@@ -116,11 +199,17 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
                   fullWidth
                   loading={initiate.isPending}
                   onClick={() => {
+                    const parsed = Number.parseInt(chargeAmount.replace(/\s/g, ""), 10);
+                    if (!validateChargeAmount(parsed, minCharge, remaining)) {
+                      setAmountError(t("chargeAmountError", { min: minCharge, max: remaining }));
+                      return;
+                    }
                     const key = paymentKey ?? createPaymentKey();
                     if (!paymentKey) setPaymentKey(key);
                     void initiate.mutateAsync({
                       paymentId: payment.id,
                       phone: phone || undefined,
+                      amountXaf: parsed,
                       idempotencyKey: key,
                     });
                   }}

@@ -14,6 +14,8 @@ import { useRequestDetailQuery } from "@/features/technician-workspace/hooks/use
 import { useMissionTransitionMutation } from "@/features/technician-workspace/hooks/use-missions";
 import { useFileUpload } from "@/features/technician-workspace/hooks/use-file-upload";
 import type { components } from "@/lib/api/schema";
+import { usePaymentQuery } from "@/features/client-journey/hooks/use-payment";
+import { isLaborPaymentSettled } from "@/features/client-journey/lib/labor-payment";
 
 type MissionResponse = components["schemas"]["MissionResponse"];
 
@@ -34,6 +36,10 @@ export function MissionDetailScreen({ mission }: { mission: MissionResponse }) {
   const location = detailQ.data?.location;
   const obfuscated = location?.obfuscated !== false;
   const nextStatuses = transitions[mission.status] ?? [];
+  const paymentQ = usePaymentQuery(mission.request_id, mission.status === "accepted");
+  const laborPaid = isLaborPaymentSettled(paymentQ.data);
+  const remainingLabor = paymentQ.data?.remaining_xaf ?? 0;
+  const awaitingLaborPayment = mission.status === "accepted" && !laborPaid;
 
   const onTransition = async (target: string) => {
     await transition.mutateAsync({
@@ -65,6 +71,16 @@ export function MissionDetailScreen({ mission }: { mission: MissionResponse }) {
         }
       />
       <Tag tone="brand">{mission.status}</Tag>
+      {awaitingLaborPayment ? (
+        <p className="rounded-[var(--radius-lg)] border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-ink-primary">
+          {t("awaitingLaborPayment")}
+        </p>
+      ) : null}
+      {laborPaid && remainingLabor > 0 ? (
+        <p className="rounded-[var(--radius-lg)] border border-hairline bg-surface px-4 py-3 text-sm text-muted">
+          {t("remainingLaborDue", { amount: remainingLabor })}
+        </p>
+      ) : null}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_minmax(17rem,20rem)] lg:items-start lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4">
           <TechnicianQueryState

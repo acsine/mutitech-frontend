@@ -28,6 +28,19 @@ export function notificationHref(item: NotificationItem): string | null {
     if (missionId) return `/avis/nouveau/${missionId}`;
     return "/technicien/avis";
   }
+  if (
+    item.notification_type.includes("geo.") ||
+    item.notification_type.includes("demande.nouvelle")
+  ) {
+    if (requestId) return `/technicien/demandes-proches`;
+  }
+  if (item.notification_type.includes("paiement.")) {
+    if (missionId) return `/technicien/missions/${missionId}`;
+    if (requestId) return `/demandes/${requestId}/paiement`;
+  }
+  if (requestId && item.notification_type.includes("devis.")) {
+    return `/demandes/${requestId}`;
+  }
   if (requestId) return `/demandes/${requestId}`;
   if (missionId) return `/technicien/missions/${missionId}`;
   if (reviewId) return "/technicien/avis";

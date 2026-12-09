@@ -1,6 +1,11 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { serverEnv } from "@/lib/env";
+import {
+  fetchUpstream,
+  UpstreamUnavailableError,
+  upstreamUnavailableJson,
+} from "@/lib/api/upstream-fetch";
 import { REFRESH_COOKIE, refreshCookieOptions } from "@/lib/auth/cookies";
 import { parseApiProblem } from "@/lib/api/problem";
 import { buildDeviceInfo } from "@/lib/api/device";
@@ -17,17 +22,25 @@ export async function POST(): Promise<NextResponse> {
     return new NextResponse(null, { status: 204 });
   }
 
-  const upstream = await fetch(`${serverEnv.API_BASE_URL}/api/v1/auth/refresh`, {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      refresh_token: refresh,
-      device_id: buildDeviceInfo().device_id,
-    }),
-  });
+  let upstream: Response;
+  try {
+    upstream = await fetchUpstream("/api/v1/auth/refresh", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        refresh_token: refresh,
+        device_id: buildDeviceInfo().device_id,
+      }),
+    });
+  } catch (error) {
+    if (error instanceof UpstreamUnavailableError) {
+      return upstreamUnavailableJson();
+    }
+    throw error;
+  }
 
   if (!upstream.ok) {
     const err = await parseApiProblem(upstream);

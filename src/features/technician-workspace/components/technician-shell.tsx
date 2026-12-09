@@ -14,6 +14,7 @@ import { WorkspaceShell } from "@/components/layout/workspace-shell";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { useSessionStore } from "@/features/auth/store/session";
 import type { SidebarItem } from "@/components/ui/sidebar-nav";
+import { NotificationBellLink } from "@/features/notifications";
 
 function WorkspaceUserChip({ roleLabel }: { roleLabel: string }) {
   const user = useSessionStore((s) => s.user);
@@ -72,7 +73,12 @@ export function TechnicianShell({ children }: { children: ReactNode }) {
           {t("workspaceTitle")}
         </p>
       }
-      topBar={<WorkspaceUserChip roleLabel={t("roleLabel")} />}
+      topBar={
+        <>
+          <NotificationBellLink />
+          <WorkspaceUserChip roleLabel={t("roleLabel")} />
+        </>
+      }
     >
       {children}
     </WorkspaceShell>

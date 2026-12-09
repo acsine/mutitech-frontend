@@ -609,6 +609,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/files/{file_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Upload File Content
+         * @description Corps binaire du fichier — proxy serveur vers R2 (pas de CORS bucket requis côté navigateur).
+         */
+        put: operations["upload_file_content_api_v1_files__file_id__content_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/{file_id}/complete": {
         parameters: {
             query?: never;
@@ -618,7 +638,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Complete Upload */
+        /**
+         * Complete Upload
+         * @description Finalise l’upload — invité autorisé pour les photos de déclaration (propriétaire anonyme).
+         */
         post: operations["complete_upload_api_v1_files__file_id__complete_post"];
         delete?: never;
         options?: never;
@@ -667,7 +690,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Public Directory */
+        /**
+         * Public Directory
+         * @description Annuaire public des techniciens validés (carte et listes client).
+         *
+         *     Avec lat/lon : tri spatial dans le rayon `radius_km`. Sinon : pagination curseur.
+         */
         get: operations["public_directory_api_v1_technicians_get"];
         put?: never;
         post?: never;
@@ -684,7 +712,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Public Profile */
+        /**
+         * Public Profile
+         * @description Fiche publique d’un technicien validé et visible (portfolio inclus).
+         */
         get: operations["public_profile_api_v1_technicians__user_id__public_get"];
         put?: never;
         post?: never;
@@ -701,15 +732,41 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** My Profile */
+        /**
+         * My Profile
+         * @description Lecture du profil courant ; crée un brouillon si première connexion espace technicien.
+         */
         get: operations["my_profile_api_v1_me_technician_get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Patch Profile */
+        /**
+         * Patch Profile
+         * @description Mise à jour champs éditoriaux ; interdit hors brouillon / refus.
+         */
         patch: operations["patch_profile_api_v1_me_technician_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/technician/public-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Public Preview
+         * @description Aperçu de la fiche telle que les clients la verront (y compris brouillon / en attente).
+         */
+        get: operations["my_public_preview_api_v1_me_technician_public_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/me/technician/specialties": {
@@ -720,7 +777,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Set Specialties */
+        /**
+         * Set Specialties
+         * @description Remplacement atomique de la liste des spécialités déclarées.
+         */
         put: operations["set_specialties_api_v1_me_technician_specialties_put"];
         post?: never;
         delete?: never;
@@ -736,8 +796,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        /** Set Zones */
+        /**
+         * My Zones
+         * @description Zones de service actuelles (vue simplifiée pour l’UI carte).
+         */
+        get: operations["my_zones_api_v1_me_technician_zones_get"];
+        /**
+         * Set Zones
+         * @description Définition des zones ; émet l’événement `technicien.zone_mise_a_jour`.
+         */
         put: operations["set_zones_api_v1_me_technician_zones_put"];
         post?: never;
         delete?: never;
@@ -753,9 +820,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Documents
+         * @description Pièces déjà liées au profil (aperçu via URL signée files).
+         */
+        get: operations["list_documents_api_v1_me_technician_documents_get"];
         put?: never;
-        /** Add Document */
+        /**
+         * Add Document
+         * @description Lie un fichier uploadé au profil (portfolio ou justificatif).
+         */
         post: operations["add_document_api_v1_me_technician_documents_post"];
         delete?: never;
         options?: never;
@@ -772,8 +846,53 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit */
+        /**
+         * Submit
+         * @description Soumission de candidature en modération.
+         *
+         *     Prérequis métier : au moins une zone et une spécialité (contrôlés en service).
+         */
         post: operations["submit_api_v1_me_technician_submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/referential/specialties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Specialties Public
+         * @description Catalogue des spécialités actives (libellés pour profils et formulaires).
+         */
+        get: operations["list_specialties_public_api_v1_referential_specialties_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/referential/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Cities Public
+         * @description Villes actives (candidature technicien, filtres).
+         */
+        get: operations["list_cities_public_api_v1_referential_cities_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -857,6 +976,23 @@ export interface paths {
         };
         /** List Candidatures */
         get: operations["list_candidatures_api_v1_admin_candidatures_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/candidatures/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Candidature Detail */
+        get: operations["get_candidature_detail_api_v1_admin_candidatures__user_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1072,6 +1208,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/requests/{request_id}/moderation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admin Flag Service Request
+         * @description Ouvre un dossier modération sur une déclaration de panne.
+         */
+        post: operations["admin_flag_service_request_api_v1_admin_requests__request_id__moderation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/kpi/latest": {
         parameters: {
             query?: never;
@@ -1134,6 +1290,46 @@ export interface paths {
         put?: never;
         /** Ingest Product Event */
         post: operations["ingest_product_event_api_v1_analytics_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stream Notifications
+         * @description Flux SSE temps réel (complète le push FCM lorsque l'app est ouverte).
+         */
+        get: operations["stream_notifications_api_v1_notifications_stream_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unread Count
+         * @description Nombre de notifications non lues (badge en-tête).
+         */
+        get: operations["unread_count_api_v1_notifications_unread_count_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1232,6 +1428,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin List Requests */
+        get: operations["admin_list_requests_api_v1_admin_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Get Request */
+        get: operations["admin_get_request_api_v1_admin_requests__request_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/{request_id}/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin List Request Quotes */
+        get: operations["admin_list_request_quotes_api_v1_admin_requests__request_id__quotes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/{request_id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin Assign Technician */
+        post: operations["admin_assign_technician_api_v1_admin_requests__request_id__assign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/{request_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin Cancel Request */
+        post: operations["admin_cancel_request_api_v1_admin_requests__request_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/requests": {
         parameters: {
             query?: never;
@@ -1244,9 +1525,29 @@ export interface paths {
         put?: never;
         /**
          * Create Request
-         * @description Création de demande (invité ou client) — Idempotency-Key obligatoire.
+         * @description Création de demande (client authentifié) — Idempotency-Key obligatoire.
          */
         post: operations["create_request_api_v1_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Nearby Requests
+         * @description Demandes ouvertes pour le technicien — filtre rayon optionnel.
+         */
+        get: operations["nearby_requests_api_v1_requests_nearby_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1424,23 +1725,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/requests/nearby": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Nearby Requests */
-        get: operations["nearby_requests_api_v1_requests_nearby_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/payments": {
         parameters: {
             query?: never;
@@ -1542,10 +1826,52 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List My Withdrawals */
+        get: operations["list_my_withdrawals_api_v1_wallet_withdrawals_get"];
         put?: never;
         /** Create Withdrawal */
         post: operations["create_withdrawal_api_v1_wallet_withdrawals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Wallet Transactions */
+        get: operations["list_wallet_transactions_api_v1_wallet_transactions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/webhooks/saspay/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Saspay Webhook Probe
+         * @description Sonde GET tableau de bord SasPay (éviter le slash final : sinon 307 si non géré).
+         */
+        get: operations["saspay_webhook_probe_webhooks_saspay__get"];
+        put?: never;
+        /**
+         * Saspay Webhook
+         * @description Webhook POST SasPay — crédit après signature + appel retour (RG12).
+         */
+        post: operations["saspay_webhook_webhooks_saspay__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1559,13 +1885,68 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Saspay Webhook Probe
+         * @description Sonde GET tableau de bord SasPay (éviter le slash final : sinon 307 si non géré).
+         */
+        get: operations["saspay_webhook_probe_webhooks_saspay_get"];
         put?: never;
         /**
          * Saspay Webhook
-         * @description Webhook public SasPay — crédit uniquement après signature + appel retour (RG12).
+         * @description Webhook POST SasPay — crédit après signature + appel retour (RG12).
          */
         post: operations["saspay_webhook_webhooks_saspay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wallet/withdrawals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin List Withdrawals */
+        get: operations["admin_list_withdrawals_api_v1_admin_wallet_withdrawals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wallet/withdrawals/{payout_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin Approve Withdrawal */
+        post: operations["admin_approve_withdrawal_api_v1_admin_wallet_withdrawals__payout_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wallet/withdrawals/{payout_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin Reject Withdrawal */
+        post: operations["admin_reject_withdrawal_api_v1_admin_wallet_withdrawals__payout_id__reject_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1942,6 +2323,56 @@ export interface components {
             /** Media File Ids */
             media_file_ids?: string[];
         };
+        /**
+         * AdminAssignTechnicianRequest
+         * @description Affectation manuelle d'une demande à un technicien validé.
+         */
+        AdminAssignTechnicianRequest: {
+            /** Technician User Id */
+            technician_user_id: string;
+        };
+        /**
+         * AdminCandidatureDetailResponse
+         * @description Dossier complet pour décision admin (profil + compte + pièces jointes).
+         */
+        AdminCandidatureDetailResponse: {
+            /** User Id */
+            user_id: string;
+            /** Status */
+            status: string;
+            /** Refusal Reason */
+            refusal_reason: string | null;
+            /** Display Name */
+            display_name: string;
+            /** Bio */
+            bio: string | null;
+            /** Photo File Id */
+            photo_file_id: string | null;
+            /** City Id */
+            city_id: string | null;
+            /** Years Experience */
+            years_experience: number;
+            /** Average Rating */
+            average_rating: number;
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Validated At */
+            validated_at: string | null;
+            /** Email */
+            email: string;
+            /**
+             * Account City
+             * @description Ville déclarée à l'inscription (compte auth).
+             */
+            account_city?: string | null;
+            /** District */
+            district?: string | null;
+            /** Specialties */
+            specialties?: components["schemas"]["SpecialtyPublicResponse"][];
+            service_zone?: components["schemas"]["ServiceZoneResponse"] | null;
+            /** Documents */
+            documents?: components["schemas"]["AdminTechnicianDocumentItem"][];
+        };
         /** AdminRefundRequest */
         AdminRefundRequest: {
             /** Amount Xaf */
@@ -1955,6 +2386,128 @@ export interface components {
             refunded_xaf: number;
             /** Status */
             status: string;
+        };
+        /**
+         * AdminRequestDetailResponse
+         * @description Fiche complète pour suivi admin.
+         */
+        AdminRequestDetailResponse: {
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Specialty Id */
+            specialty_id: string;
+            /** Description */
+            description: string;
+            /** Urgency */
+            urgency: string;
+            /** Assignment Mode */
+            assignment_mode: string;
+            location: components["schemas"]["RequestLocationPublic"] | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Photo File Ids */
+            photo_file_ids?: string[];
+            /** Quotes Count */
+            quotes_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Tracking Code */
+            tracking_code: string;
+            /** Client User Id */
+            client_user_id: string | null;
+            /** City Id */
+            city_id: string | null;
+            /** District Id */
+            district_id: string | null;
+            /** Assigned Technician Id */
+            assigned_technician_id: string | null;
+            /** Mission Id */
+            mission_id: string | null;
+            /** Mission Status */
+            mission_status: string | null;
+            /** Open Dispute */
+            open_dispute: boolean;
+        };
+        /**
+         * AdminRequestListItem
+         * @description Résumé demande — console admin.
+         */
+        AdminRequestListItem: {
+            /** Id */
+            id: string;
+            /** Tracking Code */
+            tracking_code: string;
+            /** Status */
+            status: string;
+            /** Specialty Id */
+            specialty_id: string;
+            /** Urgency */
+            urgency: string;
+            /** Description */
+            description: string;
+            /** Client User Id */
+            client_user_id: string | null;
+            /** Phone */
+            phone: string;
+            /** City Id */
+            city_id: string | null;
+            /** Assigned Technician Id */
+            assigned_technician_id: string | null;
+            /** Mission Status */
+            mission_status: string | null;
+            /** Quotes Count */
+            quotes_count: number;
+            /** Photos Count */
+            photos_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
+        /** AdminRequestListResponse */
+        AdminRequestListResponse: {
+            /** Items */
+            items: components["schemas"]["AdminRequestListItem"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+        };
+        /** AdminRequestModerationRequest */
+        AdminRequestModerationRequest: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * AdminTechnicianDocumentItem
+         * @description Fichier lié au dossier (identité, diplôme, portfolio).
+         */
+        AdminTechnicianDocumentItem: {
+            /** File Id */
+            file_id: string;
+            /** Doc Type */
+            doc_type: string;
         };
         /** AdminUserItem */
         AdminUserItem: {
@@ -1981,6 +2534,42 @@ export interface components {
             created_at: string;
             /** Last Login At */
             last_login_at?: string | null;
+        };
+        /**
+         * AdminWithdrawalItem
+         * @description Retrait en attente ou en cours — vue administrateur.
+         */
+        AdminWithdrawalItem: {
+            /** Id */
+            id: string;
+            /** Wallet User Id */
+            wallet_user_id: string;
+            /** Technician Display Name */
+            technician_display_name?: string | null;
+            /** Technician Email */
+            technician_email?: string | null;
+            /** Wallet Balance Xaf */
+            wallet_balance_xaf: number;
+            /** Wallet Debt Xaf */
+            wallet_debt_xaf: number;
+            /** Amount Xaf */
+            amount_xaf: number;
+            /** Status */
+            status: string;
+            /** Destination */
+            destination: string;
+            /** Provider Reference */
+            provider_reference: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** AdminWithdrawalListResponse */
+        AdminWithdrawalListResponse: {
+            /** Items */
+            items: components["schemas"]["AdminWithdrawalItem"][];
         };
         /** AuditListPage */
         AuditListPage: {
@@ -2009,7 +2598,9 @@ export interface components {
             /** Reason */
             reason: string | null;
             /** Metadata Json */
-            metadata_json: Record<string, never>;
+            metadata_json: {
+                [key: string]: unknown;
+            };
             /**
              * Created At
              * Format: date-time
@@ -2018,10 +2609,7 @@ export interface components {
         };
         /** Body_multipart_upload_api_v1_files_uploads_multipart_post */
         Body_multipart_upload_api_v1_files_uploads_multipart_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
             /** Category */
             category: string;
@@ -2064,6 +2652,16 @@ export interface components {
         };
         /** CityCreate */
         CityCreate: {
+            /** Name */
+            name: string;
+        };
+        /**
+         * CityPublicResponse
+         * @description Ville active pour formulaires.
+         */
+        CityPublicResponse: {
+            /** Id */
+            id: string;
             /** Name */
             name: string;
         };
@@ -2297,7 +2895,10 @@ export interface components {
             /** Name */
             name: string;
         };
-        /** DocumentLink */
+        /**
+         * DocumentLink
+         * @description Référence à un fichier déjà déposé dans le module `files`.
+         */
         DocumentLink: {
             /** File Id */
             file_id: string;
@@ -2466,7 +3067,10 @@ export interface components {
              */
             has_more: boolean;
         };
-        /** MissionResponse */
+        /**
+         * MissionResponse
+         * @description Mission HTTP — sérialisation depuis le modèle SQLAlchemy (`route_links` enrichi côté service).
+         */
         MissionResponse: {
             /** Id */
             id: string;
@@ -2573,7 +3177,9 @@ export interface components {
             /** Body */
             body: string;
             /** Data Json */
-            data_json: Record<string, never>;
+            data_json: {
+                [key: string]: unknown;
+            };
             /** Read At */
             read_at: string | null;
             /**
@@ -2662,6 +3268,37 @@ export interface components {
             pages: number;
         };
         /**
+         * PaymentChargeResponse
+         * @description Versement (acompte ou solde) chez le fournisseur.
+         */
+        PaymentChargeResponse: {
+            /** Id */
+            id: string;
+            /** Requested Xaf */
+            requested_xaf: number;
+            /** Provider Amount Xaf */
+            provider_amount_xaf: number;
+            /** Booked Xaf */
+            booked_xaf: number;
+            /** Commission Xaf */
+            commission_xaf: number;
+            /** Net Xaf */
+            net_xaf: number;
+            /** Status */
+            status: string;
+            /** Provider Reference */
+            provider_reference: string | null;
+            /** Test Mode */
+            test_mode: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Confirmed At */
+            confirmed_at: string | null;
+        };
+        /**
          * PaymentCreateRequest
          * @description Lance le paiement SasPay/fake pour un brouillon existant.
          */
@@ -2670,6 +3307,11 @@ export interface components {
             payment_id: string;
             /** Phone */
             phone?: string | null;
+            /**
+             * Amount Xaf
+             * @description Montant convenu (acompte ou solde). Défaut : reste dû.
+             */
+            amount_xaf?: number | null;
         };
         /** PaymentResponse */
         PaymentResponse: {
@@ -2681,6 +3323,18 @@ export interface components {
             request_id: string;
             /** Amount Xaf */
             amount_xaf: number;
+            /** Due Xaf */
+            due_xaf: number;
+            /** Paid Xaf */
+            paid_xaf: number;
+            /** Remaining Xaf */
+            remaining_xaf: number;
+            /** Min Charge Xaf */
+            min_charge_xaf: number;
+            /** Provider Charged Xaf */
+            provider_charged_xaf: number;
+            /** Test Mode */
+            test_mode: boolean;
             /** Commission Xaf */
             commission_xaf: number;
             /** Net Xaf */
@@ -2700,6 +3354,8 @@ export interface components {
             /** Hold Release At */
             hold_release_at: string | null;
             receipt?: components["schemas"]["ReceiptResponse"] | null;
+            /** Charges */
+            charges?: components["schemas"]["PaymentChargeResponse"][];
             /**
              * Created At
              * Format: date-time
@@ -2836,7 +3492,10 @@ export interface components {
                 [key: string]: string | number | boolean;
             };
         };
-        /** PublicDirectoryPage */
+        /**
+         * PublicDirectoryPage
+         * @description Page curseur d’éléments `PublicTechnicianCard`.
+         */
         PublicDirectoryPage: {
             /** Items */
             items: components["schemas"]["PublicTechnicianCard"][];
@@ -2848,7 +3507,10 @@ export interface components {
              */
             has_more: boolean;
         };
-        /** PublicTechnicianCard */
+        /**
+         * PublicTechnicianCard
+         * @description Carte annuaire / marqueur carte — aucune donnée personnelle (e-mail, téléphone).
+         */
         PublicTechnicianCard: {
             /** User Id */
             user_id: string;
@@ -2862,6 +3524,70 @@ export interface components {
             years_experience: number;
             /** Specialty Ids */
             specialty_ids: string[];
+            /** Specialties */
+            specialties?: components["schemas"]["TechnicianSpecialtySummary"][];
+            /** Bio */
+            bio?: string | null;
+            /** Photo Url */
+            photo_url?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Distance Km */
+            distance_km?: number | null;
+            /**
+             * Trust Level
+             * @default standard
+             */
+            trust_level: string;
+            /**
+             * Technician Verified
+             * @default true
+             */
+            technician_verified: boolean;
+        };
+        /**
+         * PublicTechnicianProfile
+         * @description Fiche publique complète (portfolio + réalisations visibles uniquement).
+         */
+        PublicTechnicianProfile: {
+            /** User Id */
+            user_id: string;
+            /** Display Name */
+            display_name: string;
+            /** City Id */
+            city_id: string | null;
+            /** Average Rating */
+            average_rating: number;
+            /** Years Experience */
+            years_experience: number;
+            /** Specialty Ids */
+            specialty_ids: string[];
+            /** Specialties */
+            specialties?: components["schemas"]["TechnicianSpecialtySummary"][];
+            /** Bio */
+            bio?: string | null;
+            /** Photo Url */
+            photo_url?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Distance Km */
+            distance_km?: number | null;
+            /**
+             * Trust Level
+             * @default standard
+             */
+            trust_level: string;
+            /**
+             * Technician Verified
+             * @default true
+             */
+            technician_verified: boolean;
+            /** Portfolio Urls */
+            portfolio_urls?: string[];
         };
         /** PublicationSuspendRequest */
         PublicationSuspendRequest: {
@@ -2900,11 +3626,35 @@ export interface components {
              * @default 48
              */
             validity_hours: number;
+            /** Technician Message */
+            technician_message: string;
+            /** Parts Breakdown */
+            parts_breakdown?: components["schemas"]["QuotePartLine"][];
+            /**
+             * Warranty Days
+             * @default 30
+             */
+            warranty_days: number;
+            /**
+             * Travel Included
+             * @default true
+             */
+            travel_included: boolean;
         };
         /** QuoteListResponse */
         QuoteListResponse: {
             /** Items */
             items: components["schemas"]["QuoteResponse"][];
+        };
+        /**
+         * QuotePartLine
+         * @description Ligne de détail pièces / fournitures affichée au client.
+         */
+        QuotePartLine: {
+            /** Label */
+            label: string;
+            /** Amount Xaf */
+            amount_xaf: number;
         };
         /** QuoteResponse */
         QuoteResponse: {
@@ -2929,6 +3679,17 @@ export interface components {
             valid_until: string;
             /** Status */
             status: string;
+            /** Technician Message */
+            technician_message?: string | null;
+            /** Parts Breakdown */
+            parts_breakdown?: components["schemas"]["QuotePartLine"][];
+            /** Warranty Days */
+            warranty_days?: number | null;
+            /**
+             * Travel Included
+             * @default true
+             */
+            travel_included: boolean;
         };
         /** ReceiptLine */
         ReceiptLine: {
@@ -3027,7 +3788,9 @@ export interface components {
             /** Status */
             status: string;
             /** Otp */
-            otp: Record<string, never>;
+            otp: {
+                [key: string]: unknown;
+            };
         };
         /**
          * ReplyJSON
@@ -3124,6 +3887,11 @@ export interface components {
             /** Photo File Ids */
             photo_file_ids?: string[];
             /**
+             * Quotes Count
+             * @default 0
+             */
+            quotes_count: number;
+            /**
              * Created At
              * Format: date-time
              */
@@ -3175,6 +3943,11 @@ export interface components {
             description: string;
             /** Tracking Code */
             tracking_code: string;
+            /**
+             * Quotes Count
+             * @default 0
+             */
+            quotes_count: number;
             /**
              * Created At
              * Format: date-time
@@ -3259,7 +4032,10 @@ export interface components {
              */
             updated_at: string;
         };
-        /** ServiceZoneCreate */
+        /**
+         * ServiceZoneCreate
+         * @description Définition d’une zone de chalandise (rayon GPS ou liste de quartiers).
+         */
         ServiceZoneCreate: {
             /**
              * Mode
@@ -3270,10 +4046,27 @@ export interface components {
             latitude?: number | null;
             /** Longitude */
             longitude?: number | null;
-            /** Radius Km */
+            /**
+             * Radius Km
+             * @description Rayon en km (1–50) pour le mode radius.
+             */
             radius_km?: number | null;
             /** District Ids */
             district_ids?: string[] | null;
+        };
+        /**
+         * ServiceZoneResponse
+         * @description Lecture simplifiée de la zone principale (carte et candidature).
+         */
+        ServiceZoneResponse: {
+            /** Mode */
+            mode: string;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Radius Km */
+            radius_km?: number | null;
         };
         /**
          * SessionItem
@@ -3313,7 +4106,9 @@ export interface components {
         /** SettingUpsert */
         SettingUpsert: {
             /** Value */
-            value: Record<string, never>;
+            value: {
+                [key: string]: unknown;
+            };
             /** Description */
             description?: string | null;
         };
@@ -3339,7 +4134,10 @@ export interface components {
             /** Label */
             label: string;
         };
-        /** SpecialtyLink */
+        /**
+         * SpecialtyLink
+         * @description Liaison technicien ↔ spécialité référentiel admin.
+         */
         SpecialtyLink: {
             /** Specialty Id */
             specialty_id: string;
@@ -3349,7 +4147,32 @@ export interface components {
              */
             level: string;
         };
-        /** TechnicianProfileResponse */
+        /**
+         * SpecialtyPublicResponse
+         * @description Spécialité active exposée aux clients et techniciens.
+         */
+        SpecialtyPublicResponse: {
+            /** Id */
+            id: string;
+            /** Code */
+            code: string;
+            /** Label */
+            label: string;
+        };
+        /**
+         * TechnicianDocumentResponse
+         * @description Document lié au profil technicien (lecture authentifiée).
+         */
+        TechnicianDocumentResponse: {
+            /** File Id */
+            file_id: string;
+            /** Doc Type */
+            doc_type: string;
+        };
+        /**
+         * TechnicianProfileResponse
+         * @description Profil vue technicien authentifié (inclut statut interne et motif de refus).
+         */
         TechnicianProfileResponse: {
             /** User Id */
             user_id: string;
@@ -3374,7 +4197,10 @@ export interface components {
             /** Validated At */
             validated_at: string | null;
         };
-        /** TechnicianProfileUpdate */
+        /**
+         * TechnicianProfileUpdate
+         * @description Mise à jour partielle du profil (états brouillon / refus uniquement côté service).
+         */
         TechnicianProfileUpdate: {
             /** Display Name */
             display_name?: string | null;
@@ -3408,6 +4234,18 @@ export interface components {
             /** Response */
             response: string;
         };
+        /**
+         * TechnicianSpecialtySummary
+         * @description Libellé public d’une spécialité (résolu depuis admin.specialties).
+         */
+        TechnicianSpecialtySummary: {
+            /** Id */
+            id: string;
+            /** Code */
+            code: string;
+            /** Label */
+            label: string;
+        };
         /** TrackingResponse */
         TrackingResponse: {
             /** Tracking Code */
@@ -3425,6 +4263,25 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Assignment Mode */
+            assignment_mode?: string | null;
+            /**
+             * Photos Count
+             * @default 0
+             */
+            photos_count: number;
+            /** City Id */
+            city_id?: string | null;
+        };
+        /**
+         * UnreadCountResponse
+         * @description Nombre de notifications non lues (badge cloche).
+         */
+        UnreadCountResponse: {
+            /** Count */
+            count: number;
         };
         /**
          * UpdateProfileRequest
@@ -3543,6 +4400,10 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
         /** WalletResponse */
         WalletResponse: {
@@ -3558,6 +4419,48 @@ export interface components {
             suspended: boolean;
             /** Payout Destination */
             payout_destination: string | null;
+            /**
+             * Commission Bps
+             * @description Taux de commission plateforme (basis points).
+             */
+            commission_bps: number;
+            /**
+             * Min Withdrawal Xaf
+             * @description Montant minimal d’un retrait.
+             */
+            min_withdrawal_xaf: number;
+        };
+        /**
+         * WalletTransactionItem
+         * @description Mouvement comptable lié au portefeuille technicien.
+         */
+        WalletTransactionItem: {
+            /** Id */
+            id: string;
+            /** Entry Type */
+            entry_type: string;
+            /** Amount Xaf */
+            amount_xaf: number;
+            /** Account Code */
+            account_code: string;
+            /** Reference */
+            reference: string;
+            /** Description */
+            description: string | null;
+            /** Payment Id */
+            payment_id: string | null;
+            /** Payout Id */
+            payout_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** WalletTransactionListResponse */
+        WalletTransactionListResponse: {
+            /** Items */
+            items: components["schemas"]["WalletTransactionItem"][];
         };
         /** WithdrawalCreateRequest */
         WithdrawalCreateRequest: {
@@ -3565,6 +4468,11 @@ export interface components {
             amount_xaf: number;
             /** Destination */
             destination: string;
+        };
+        /** WithdrawalListResponse */
+        WithdrawalListResponse: {
+            /** Items */
+            items: components["schemas"]["WithdrawalResponse"][];
         };
         /** WithdrawalResponse */
         WithdrawalResponse: {
@@ -4226,6 +5134,35 @@ export interface operations {
             };
         };
     };
+    upload_file_content_api_v1_files__file_id__content_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     complete_upload_api_v1_files__file_id__complete_post: {
         parameters: {
             query?: never;
@@ -4328,8 +5265,12 @@ export interface operations {
                 min_rating?: number | null;
                 latitude?: number | null;
                 longitude?: number | null;
+                /** @description Distance maximale (km) lorsque la géolocalisation est fournie. */
+                radius_km?: number | null;
                 cursor?: string | null;
                 limit?: number;
+                /** @description Recherche (nom, bio, identifiant spécialité) — min. 3 caractères. */
+                q?: string | null;
             };
             header?: never;
             path?: never;
@@ -4374,7 +5315,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PublicTechnicianCard"];
+                    "application/json": components["schemas"]["PublicTechnicianProfile"];
                 };
             };
             /** @description Validation Error */
@@ -4441,6 +5382,26 @@ export interface operations {
             };
         };
     };
+    my_public_preview_api_v1_me_technician_public_preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicTechnicianProfile"];
+                };
+            };
+        };
+    };
     set_specialties_api_v1_me_technician_specialties_put: {
         parameters: {
             query?: never;
@@ -4460,7 +5421,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": null;
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -4470,6 +5431,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_zones_api_v1_me_technician_zones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceZoneResponse"][];
                 };
             };
         };
@@ -4493,7 +5474,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": null;
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -4503,6 +5484,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_documents_api_v1_me_technician_documents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechnicianDocumentResponse"][];
                 };
             };
         };
@@ -4526,7 +5527,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": null;
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -4556,6 +5557,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TechnicianProfileResponse"];
+                };
+            };
+        };
+    };
+    list_specialties_public_api_v1_referential_specialties_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpecialtyPublicResponse"][];
+                };
+            };
+        };
+    };
+    list_cities_public_api_v1_referential_cities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CityPublicResponse"][];
                 };
             };
         };
@@ -4733,6 +5774,37 @@ export interface operations {
             };
         };
     };
+    get_candidature_detail_api_v1_admin_candidatures__user_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCandidatureDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     candidature_decision_api_v1_admin_candidatures__user_id__decision_post: {
         parameters: {
             query?: never;
@@ -4749,13 +5821,11 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": null;
-                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -5192,6 +6262,43 @@ export interface operations {
             };
         };
     };
+    admin_flag_service_request_api_v1_admin_requests__request_id__moderation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminRequestModerationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     admin_kpi_latest_api_v1_admin_kpi_latest_get: {
         parameters: {
             query?: never;
@@ -5307,6 +6414,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_notifications_api_v1_notifications_stream_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    unread_count_api_v1_notifications_unread_count_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadCountResponse"];
                 };
             };
         };
@@ -5488,6 +6635,165 @@ export interface operations {
             };
         };
     };
+    admin_list_requests_api_v1_admin_requests_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRequestListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_get_request_api_v1_admin_requests__request_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRequestDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_list_request_quotes_api_v1_admin_requests__request_id__quotes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_assign_technician_api_v1_admin_requests__request_id__assign_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminAssignTechnicianRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRequestDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_cancel_request_api_v1_admin_requests__request_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_requests_api_v1_requests_get: {
         parameters: {
             query?: {
@@ -5542,6 +6848,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequestCreateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nearby_requests_api_v1_requests_nearby_get: {
+        parameters: {
+            query?: {
+                /** @description Référence pour le calcul de distance et le filtre optionnel. */
+                latitude?: number | null;
+                longitude?: number | null;
+                /** @description Filtre distance maximal (km). Omis = toutes les demandes ouvertes. */
+                radius_km?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NearbyRequestCard"][];
                 };
             };
             /** @description Validation Error */
@@ -5918,39 +7259,6 @@ export interface operations {
             };
         };
     };
-    nearby_requests_api_v1_requests_nearby_get: {
-        parameters: {
-            query: {
-                latitude: number;
-                longitude: number;
-                radius_km?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NearbyRequestCard"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     create_payment_api_v1_payments_post: {
         parameters: {
             query?: never;
@@ -6101,6 +7409,26 @@ export interface operations {
             };
         };
     };
+    list_my_withdrawals_api_v1_wallet_withdrawals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WithdrawalListResponse"];
+                };
+            };
+        };
+    };
     create_withdrawal_api_v1_wallet_withdrawals_post: {
         parameters: {
             query?: never;
@@ -6136,6 +7464,92 @@ export interface operations {
             };
         };
     };
+    list_wallet_transactions_api_v1_wallet_transactions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletTransactionListResponse"];
+                };
+            };
+        };
+    };
+    saspay_webhook_probe_webhooks_saspay__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    saspay_webhook_webhooks_saspay__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    saspay_webhook_probe_webhooks_saspay_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
     saspay_webhook_webhooks_saspay_post: {
         parameters: {
             query?: never;
@@ -6154,6 +7568,99 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    admin_list_withdrawals_api_v1_admin_wallet_withdrawals_get: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWithdrawalListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_approve_withdrawal_api_v1_admin_wallet_withdrawals__payout_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payout_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WithdrawalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_reject_withdrawal_api_v1_admin_wallet_withdrawals__payout_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payout_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WithdrawalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

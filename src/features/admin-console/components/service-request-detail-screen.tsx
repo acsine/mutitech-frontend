@@ -2,18 +2,24 @@
 
 import Image from "next/image";
 import { Link } from "@/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
+import { Tag } from "@/components/ui/tag";
 import { useSignedFileUrl } from "@/features/chat/hooks/use-signed-file-url";
 import {
+  useAdminAssignTechnicianMutation,
   useAdminCancelRequestMutation,
   useAdminFlagRequestMutation,
   useAdminRequestDetailQuery,
+  useAdminRequestQuotesQuery,
 } from "@/features/admin-console/hooks/use-admin-requests";
+import { useAdminUsersQuery } from "@/features/admin-console/hooks/use-admin-users";
+import { computeLaborCommissionSplit } from "@/lib/commission";
 import { useSpecialtiesQuery } from "@/features/admin-console/hooks/use-admin-referential";
 import { AdminLayout } from "./admin-layout";
 import { AdminQueryState } from "./admin-query-state";
@@ -37,12 +43,35 @@ function RequestPhoto({ fileId }: { fileId: string }) {
 export function ServiceRequestDetailScreen({ requestId }: { requestId: string }) {
   const t = useTranslations("Admin.requests");
   const detailQ = useAdminRequestDetailQuery(requestId);
+  const quotesQ = useAdminRequestQuotesQuery(requestId, Boolean(detailQ.data));
   const specialties = useSpecialtiesQuery();
+  const techniciansQ = useAdminUsersQuery({
+    page: 1,
+    limit: 100,
+    role: "technician",
+    status: "active",
+  });
   const cancelM = useAdminCancelRequestMutation();
   const flagM = useAdminFlagRequestMutation();
+  const assignM = useAdminAssignTechnicianMutation();
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [moderationReason, setModerationReason] = useState("");
   const [confirmFlag, setConfirmFlag] = useState(false);
+  const [selectedTechnicianId, setSelectedTechnicianId] = useState("");
+
+  const verifiedTechnicians = useMemo(
+    () =>
+      (techniciansQ.data?.items ?? []).filter((u) => u.technician_verified),
+    [techniciansQ.data?.items],
+  );
+
+  const techLabelById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const u of verifiedTechnicians) {
+      map.set(u.id, u.display_name || u.email);
+    }
+    return map;
+  }, [verifiedTechnicians]);
 
   const specialtyLabel =
     specialties.data?.find((s) => s.id === detailQ.data?.specialty_id)?.label ??
@@ -104,7 +133,20 @@ export function ServiceRequestDetailScreen({ requestId }: { requestId: string })
                   </div>
                   <div>
                     <dt className="text-muted">{t("fieldQuotes")}</dt>
-                    <dd className="font-semibold">{detailQ.data.quotes_count}</dd>
+                    <dd className="font-semibold">
+                      <Tag tone="brand">
+                        {t("quotesBadge", { count: detailQ.data.quotes_count })}
+                      </Tag>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">{t("fieldAssignedTech")}</dt>
+                    <dd className="font-semibold">
+                      {detailQ.data.assigned_technician_id
+                        ? (techLabelById.get(detailQ.data.assigned_technician_id) ??
+                          detailQ.data.assigned_technician_id.slice(0, 8))
+                        : t("noAssignedTech")}
+                    </dd>
                   </div>
                 </dl>
                 <dl className="space-y-2 text-sm">
@@ -136,6 +178,93 @@ export function ServiceRequestDetailScreen({ requestId }: { requestId: string })
                 <p className="mt-2 whitespace-pre-wrap text-sm text-ink-secondary">
                   {detailQ.data.description}
                 </p>
+              </Card>
+
+              <Card className="space-y-3 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold">{t("quotesSectionTitle")}</h2>
+                  {detailQ.data.quotes_count > 0 ? (
+                    <Tag tone="brand">
+                      {t("quotesBadge", { count: detailQ.data.quotes_count })}
+                    </Tag>
+                  ) : null}
+                </div>
+                {quotesQ.isLoading ? (
+                  <p className="text-sm text-muted">{t("quotesLoading")}</p>
+                ) : null}
+                {quotesQ.isError ? (
+                  <p className="text-sm text-error">{quotesQ.error?.message}</p>
+                ) : null}
+                {!quotesQ.isLoading && (quotesQ.data?.length ?? 0) === 0 ? (
+                  <p className="text-sm text-muted">{t("quotesEmpty")}</p>
+                ) : null}
+                <ul className="space-y-2">
+                  {(quotesQ.data ?? []).map((quote) => {
+                    const split = computeLaborCommissionSplit(quote.labor_xaf);
+                    return (
+                      <li
+                        key={quote.id}
+                        className="rounded-[var(--radius-md)] border border-hairline bg-canvas p-3 text-sm"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="font-bold">
+                            {t("quoteTotal", { amount: quote.total_xaf })}
+                          </p>
+                          <Tag tone="neutral">{quote.status}</Tag>
+                        </div>
+                        <p className="mt-1 text-xs text-muted">
+                          {t("quoteTechnician", {
+                            name:
+                              techLabelById.get(quote.technician_user_id) ??
+                              quote.technician_user_id.slice(0, 8),
+                          })}
+                        </p>
+                        <p className="text-xs text-muted">
+                          {t("quoteBreakdown", {
+                            labor: quote.labor_xaf,
+                            parts: quote.parts_xaf,
+                            commission: split.commissionXaf,
+                          })}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Card>
+
+              <Card className="space-y-3 p-4">
+                <h2 className="text-sm font-semibold">{t("assignTitle")}</h2>
+                <p className="text-sm text-muted">{t("assignHint")}</p>
+                <Select
+                  label={t("assignSelectLabel")}
+                  value={selectedTechnicianId}
+                  onChange={(e) => setSelectedTechnicianId(e.target.value)}
+                >
+                  <option value="">{t("assignSelectPlaceholder")}</option>
+                  {verifiedTechnicians.map((tech) => (
+                    <option key={tech.id} value={tech.id}>
+                      {tech.display_name || tech.email}
+                      {tech.city ? ` — ${tech.city}` : ""}
+                    </option>
+                  ))}
+                </Select>
+                <Button
+                  type="button"
+                  loading={assignM.isPending}
+                  disabled={
+                    !selectedTechnicianId ||
+                    detailQ.data.status === "cancelled" ||
+                    detailQ.data.status === "expired"
+                  }
+                  onClick={() =>
+                    void assignM.mutateAsync({
+                      requestId,
+                      technicianUserId: selectedTechnicianId,
+                    })
+                  }
+                >
+                  {t("assignAction")}
+                </Button>
               </Card>
 
               {detailQ.data.photo_file_ids.length > 0 ? (

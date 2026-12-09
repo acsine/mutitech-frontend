@@ -12,7 +12,6 @@ export function useBootstrapTechnicianGeo(zones: TechnicianZone[] | undefined) {
   const latitude = useGeoPreferencesStore((s) => s.latitude);
   const longitude = useGeoPreferencesStore((s) => s.longitude);
   const setPosition = useGeoPreferencesStore((s) => s.setPosition);
-  const setRadiusKm = useGeoPreferencesStore((s) => s.setRadiusKm);
 
   useEffect(() => {
     if (latitude !== null && longitude !== null) {
@@ -23,8 +22,5 @@ export function useBootstrapTechnicianGeo(zones: TechnicianZone[] | undefined) {
       return;
     }
     setPosition(primary.latitude, primary.longitude);
-    if (primary.radius_km && primary.radius_km >= 1) {
-      setRadiusKm(Math.min(50, primary.radius_km));
-    }
-  }, [zones, latitude, longitude, setPosition, setRadiusKm]);
+  }, [zones, latitude, longitude, setPosition]);
 }

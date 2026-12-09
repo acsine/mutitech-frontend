@@ -14,12 +14,15 @@ type SessionState = {
   accessToken: string | null;
   expiresAt: number | null;
   user: SessionUser | null;
+  /** Fin du bootstrap session (cookie + refresh initial) — hors persistance. */
+  authBootstrapDone: boolean;
   setSession: (payload: {
     accessToken: string;
     expiresAt: number;
     user: SessionUser;
   }) => void;
   clearSession: () => void;
+  setAuthBootstrapDone: (done: boolean) => void;
 };
 
 type PersistedSession = Pick<SessionState, "accessToken" | "expiresAt" | "user">;
@@ -34,9 +37,11 @@ export const useSessionStore = create<SessionState>()(
       accessToken: null,
       expiresAt: null,
       user: null,
+      authBootstrapDone: false,
       setSession: ({ accessToken, expiresAt, user }) =>
         set({ accessToken, expiresAt, user }),
       clearSession: () => set({ accessToken: null, expiresAt: null, user: null }),
+      setAuthBootstrapDone: (done) => set({ authBootstrapDone: done }),
     }),
     {
       name: SESSION_PERSIST_KEY,
@@ -58,12 +63,27 @@ export function getSessionActions() {
   return useSessionStore.getState();
 }
 
-/** Indique si le jeton en cache doit être renouvelé avant les appels API. */
-export function sessionNeedsRefresh(
+/**
+ * Rafraîchissement proactif au bootstrap (cookie présent, jeton absent ou bientôt expiré).
+ */
+export function sessionShouldRefreshFromCookie(
   accessToken: string | null,
   expiresAt: number | null,
   now = Date.now(),
 ): boolean {
   if (!accessToken || !expiresAt) return true;
+  return expiresAt <= now + SESSION_REFRESH_BUFFER_MS;
+}
+
+/**
+ * Avant un appel API : refresh seulement si un jeton existe déjà et expire bientôt.
+ * Sans jeton (hydratation localStorage en cours), on n’attend pas le BFF — évite les requêtes « pending ».
+ */
+export function sessionNeedsRefresh(
+  accessToken: string | null,
+  expiresAt: number | null,
+  now = Date.now(),
+): boolean {
+  if (!accessToken || !expiresAt) return false;
   return expiresAt <= now + SESSION_REFRESH_BUFFER_MS;
 }

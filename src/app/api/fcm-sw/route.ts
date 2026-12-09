@@ -29,7 +29,8 @@ self.addEventListener("notificationclick", function(event) {
   const data = event.notification.data || {};
   const type = data.type || data.notification_type || "";
   let target = "/notifications";
-  if (data.conversation_id) target = "/messages/" + data.conversation_id;
+  if (data.id) target = "/notifications?id=" + encodeURIComponent(String(data.id));
+  else if (data.conversation_id) target = "/messages/" + data.conversation_id;
   else if (data.mission_id && String(type).includes("review")) target = "/avis/nouveau/" + data.mission_id;
   else if (data.request_id) target = "/demandes/" + data.request_id;
   event.waitUntil(clients.openWindow(target));

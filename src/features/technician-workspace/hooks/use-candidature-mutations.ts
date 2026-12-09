@@ -51,6 +51,7 @@ export function useSaveSpecialtiesMutation() {
 }
 
 export function useLinkDocumentMutation() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (payload: DocumentLink) => {
       await apiFetch<unknown>("/api/v1/me/technician/documents", {
@@ -58,6 +59,9 @@ export function useLinkDocumentMutation() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: technicianKeys.documents() });
     },
   });
 }

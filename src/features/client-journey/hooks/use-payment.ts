@@ -46,15 +46,18 @@ export function usePaymentMutations(requestId: string) {
     mutationFn: async ({
       paymentId,
       phone,
+      amountXaf,
       idempotencyKey,
     }: {
       paymentId: string;
       phone?: string;
+      amountXaf?: number;
       idempotencyKey: string;
     }) => {
       const body: components["schemas"]["PaymentCreateRequest"] = {
         payment_id: paymentId,
         phone: phone ?? null,
+        amount_xaf: amountXaf ?? null,
       };
       const data = await apiFetch<unknown>("/api/v1/payments", {
         method: "POST",

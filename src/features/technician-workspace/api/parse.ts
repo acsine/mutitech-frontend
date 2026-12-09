@@ -82,24 +82,31 @@ const requestDetailSchema = z.object({
   expires_at: z.string(),
 });
 
-const publicTechnicianSchema = z.object({
-  user_id: z.string(),
-  display_name: z.string(),
-  city_id: z.string().nullable().optional(),
-  average_rating: z.number(),
-  years_experience: z.number(),
-  specialty_ids: z.array(z.string()),
-  specialties: z
-    .array(
-      z.object({
-        id: z.string(),
-        code: z.string(),
-        label: z.string(),
-      }),
-    )
-    .optional()
-    .default([]),
-});
+const publicTechnicianSchema = z
+  .object({
+    user_id: z.string(),
+    display_name: z.string(),
+    city_id: z.string().nullable().optional(),
+    average_rating: z.number(),
+    years_experience: z.number(),
+    specialty_ids: z.array(z.string()),
+    specialties: z
+      .array(
+        z.object({
+          id: z.string(),
+          code: z.string(),
+          label: z.string(),
+        }),
+      )
+      .optional()
+      .default([]),
+    bio: z.string().nullable().optional(),
+    photo_url: z.string().nullable().optional(),
+    trust_level: z.string().optional(),
+    technician_verified: z.boolean().optional(),
+    portfolio_urls: z.array(z.string()).optional(),
+  })
+  .passthrough();
 
 export function parseTechnicianProfile(payload: unknown): TechnicianProfile {
   return technicianProfileSchema.parse(payload) as TechnicianProfile;
@@ -135,6 +142,13 @@ const quoteSchema = z.object({
   total_xaf: z.number(),
   valid_until: z.string(),
   status: z.string(),
+  technician_message: z.string().nullable().optional(),
+  parts_breakdown: z
+    .array(z.object({ label: z.string(), amount_xaf: z.number() }))
+    .optional()
+    .default([]),
+  warranty_days: z.number().nullable().optional(),
+  travel_included: z.boolean().optional().default(true),
 });
 
 export function parseQuote(payload: unknown): QuoteResponse {

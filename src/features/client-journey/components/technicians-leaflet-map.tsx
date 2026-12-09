@@ -2,7 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import L from "leaflet";
-import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, Marker, Popup, Tooltip, useMap } from "react-leaflet";
+import { MapBasemapControl } from "@/components/map/map-basemap-control";
+import { MapBasemapLayers } from "@/components/map/map-basemap-layers";
+import { useMapBasemap } from "@/components/map/use-map-basemap";
 import type { PublicTechnicianCard } from "@/features/client-journey/api/parse";
 import { Link } from "@/navigation";
 import { cn } from "@/lib/cn";
@@ -161,6 +164,7 @@ export function TechniciansLeafletMap({
   mapClassName?: string;
 }) {
   const [mounted, setMounted] = useState(false);
+  const [basemap, setBasemap] = useMapBasemap();
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -208,15 +212,15 @@ export function TechniciansLeafletMap({
       <MapContainer
         key={mapKey}
         center={fallbackCenter}
-        zoom={13}
+        zoom={basemap === "satellite" ? 15 : 13}
         scrollWheelZoom
         className={cn("w-full", mapClassName ?? defaultMapHeight)}
         aria-label={labels.mapAria}
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <MapBasemapLayers basemap={basemap} />
+        <div className="leaflet-top leaflet-left mt-2 ml-2 !pointer-events-none">
+          <MapBasemapControl value={basemap} onChange={setBasemap} />
+        </div>
         <MapViewport user={userPosition} technicians={withCoords} />
         <Marker
           position={[userPosition.lat, userPosition.lng]}

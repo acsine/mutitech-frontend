@@ -22,6 +22,35 @@ export const candidatureListPageSchema = z.object({
   has_more: z.boolean().default(false),
 });
 
+const specialtySummarySchema = z.object({
+  id: z.string(),
+  code: z.string(),
+  label: z.string(),
+});
+
+const serviceZoneSchema = z.object({
+  mode: z.string(),
+  latitude: z.number().nullable().optional(),
+  longitude: z.number().nullable().optional(),
+  radius_km: z.number().nullable().optional(),
+});
+
+const technicianDocumentSchema = z.object({
+  file_id: z.string(),
+  doc_type: z.string(),
+});
+
+export const candidatureDetailSchema = candidatureSchema.extend({
+  email: z.string(),
+  account_city: z.string().nullable().optional(),
+  district: z.string().nullable().optional(),
+  specialties: z.array(specialtySummarySchema).default([]),
+  service_zone: serviceZoneSchema.nullable().optional(),
+  documents: z.array(technicianDocumentSchema).default([]),
+});
+
+export type CandidatureDetail = z.infer<typeof candidatureDetailSchema>;
+
 export const adminUserSchema = z.object({
   id: z.string(),
   email: z.string(),
@@ -166,6 +195,22 @@ export const adminRequestDetailSchema = z.object({
 });
 
 export type AdminRequestDetail = z.infer<typeof adminRequestDetailSchema>;
+
+export const adminRequestQuotesSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      request_id: z.string(),
+      technician_user_id: z.string(),
+      labor_xaf: z.number(),
+      parts_xaf: z.number(),
+      delay_hours: z.number(),
+      total_xaf: z.number(),
+      valid_until: z.string(),
+      status: z.string(),
+    }),
+  ),
+});
 
 export const kpiSnapshotSchema = z.object({
   snapshot_date: z.string(),
