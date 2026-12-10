@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
@@ -23,7 +23,7 @@ export function MissionDetailPage({ missionId }: { missionId: string }) {
       <ErrorState
         title={t("errorTitle")}
         message={query.error instanceof Error ? query.error.message : t("errorBody")}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
       />
     );
   }
@@ -32,7 +32,7 @@ export function MissionDetailPage({ missionId }: { missionId: string }) {
       <ErrorState
         title={t("notFoundTitle")}
         message={t("notFoundBody")}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
       />
     );
   }

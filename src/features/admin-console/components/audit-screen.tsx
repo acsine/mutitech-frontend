@@ -118,12 +118,13 @@ export function AuditScreen() {
 
         <AdminQueryState
           isLoading={query.isLoading}
+          isFetching={query.isFetching}
           isError={query.isError}
           isEmpty={!query.isLoading && !query.isError && rows.length === 0}
           emptyTitle={t("emptyTitle")}
           emptyDescription={t("emptyDescription")}
           errorMessage={query.error?.message}
-          onRetry={() => void query.refetch()}
+          onRetry={() => query.refetch()}
         >
           <DataTable
             rows={rows}

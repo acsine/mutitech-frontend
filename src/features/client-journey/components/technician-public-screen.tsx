@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -47,7 +47,7 @@ export function TechnicianPublicScreen({ userId }: { userId: string }) {
         <ClientQueryState
           isLoading={profileQ.isLoading}
           isError={profileQ.isError}
-          onRetry={() => void profileQ.refetch()}
+          onRetry={() => profileQ.refetch()}
         >
           {profileQ.data ? (
             <Card className="space-y-4 p-4">
@@ -136,7 +136,7 @@ export function TechnicianPublicScreen({ userId }: { userId: string }) {
           isError={repQ.isError}
           isEmpty={!repQ.data?.recent_reviews?.length}
           emptyTitle={t("noReviews")}
-          onRetry={() => void repQ.refetch()}
+          onRetry={() => repQ.refetch()}
         >
           {repQ.data ? (
             <section aria-labelledby="reviews-title">

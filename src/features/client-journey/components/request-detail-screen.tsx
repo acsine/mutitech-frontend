@@ -101,7 +101,7 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
                     type="button"
                     variant="danger"
                     loading={cancelM.isPending}
-                    onClick={() => void cancelM.mutateAsync()}
+                    onClick={() => cancelM.mutateAsync()}
                   >
                     {t("cancel")}
                   </Button>
@@ -129,7 +129,7 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
                     type="button"
                     fullWidth
                     loading={actions.confirmMission.isPending}
-                    onClick={() => void actions.confirmMission.mutateAsync(mission.id)}
+                    onClick={() => actions.confirmMission.mutateAsync(mission.id)}
                   >
                     {t("confirmWork")}
                   </Button>
@@ -152,7 +152,7 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
                       disabled={disputeReason.trim().length < 10}
                       loading={actions.openDispute.isPending}
                       onClick={() =>
-                        void actions.openDispute.mutateAsync({
+                        actions.openDispute.mutateAsync({
                           mission_id: mission.id,
                           reason: disputeReason.trim(),
                         })

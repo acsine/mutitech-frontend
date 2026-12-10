@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { ComponentType, ReactNode } from "react";
 import { useMemo, useState } from "react";
@@ -108,7 +108,7 @@ export function TrackingScreen({ code }: { code: string }) {
             errorMessage={
               trackingQ.error instanceof Error ? trackingQ.error.message : undefined
             }
-            onRetry={() => void trackingQ.refetch()}
+            onRetry={() => trackingQ.refetch()}
           >
             {data ? (
               <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(17.5rem,20rem)] lg:items-start lg:gap-6">

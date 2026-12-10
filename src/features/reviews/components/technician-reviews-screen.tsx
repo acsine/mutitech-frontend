@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useTranslations } from "next-intl";
 import { Header } from "@/components/ui/header";
@@ -28,7 +28,7 @@ export function TechnicianReviewsScreen() {
       <ReviewsQueryState
         isLoading={listQ.isLoading}
         isError={listQ.isError}
-        onRetry={() => void listQ.refetch()}
+        onRetry={() => listQ.refetch()}
       >
         {items.length === 0 ? (
           <EmptyState

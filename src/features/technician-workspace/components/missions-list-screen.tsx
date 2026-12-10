@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useTranslations } from "next-intl";
 import { Header } from "@/components/ui/header";
@@ -21,7 +21,7 @@ export function MissionsListScreen() {
         isLoading={query.isLoading}
         isError={query.isError}
         errorMessage={query.error instanceof Error ? query.error.message : undefined}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
         isEmpty={items.length === 0}
         emptyTitle={t("emptyTitle")}
         emptyDescription={t("emptyBody")}

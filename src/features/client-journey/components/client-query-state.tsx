@@ -7,6 +7,7 @@ import { ErrorState } from "@/components/ui/error-state";
 
 export function ClientQueryState({
   isLoading,
+  isFetching,
   isError,
   isEmpty,
   errorMessage,
@@ -16,12 +17,13 @@ export function ClientQueryState({
   children,
 }: {
   isLoading: boolean;
+  isFetching?: boolean;
   isError: boolean;
   isEmpty?: boolean;
   errorMessage?: string;
   emptyTitle?: string;
   emptyDescription?: string;
-  onRetry?: () => void;
+  onRetry?: () => void | Promise<unknown>;
   children: ReactNode;
 }) {
   if (isLoading) {
@@ -38,6 +40,7 @@ export function ClientQueryState({
         title="Erreur"
         message={errorMessage ?? "Impossible de charger les données."}
         onRetry={onRetry}
+        retrying={Boolean(isFetching)}
       />
     );
   }

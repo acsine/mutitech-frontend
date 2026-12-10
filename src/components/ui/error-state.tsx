@@ -7,12 +7,16 @@ export function ErrorState({
   title,
   message,
   onRetry,
+  /** Chargement externe (ex. `isFetching` TanStack pendant un refetch). */
+  retrying: retryingExternal,
 }: {
   title: string;
   message: string;
   onRetry?: () => void | Promise<void>;
+  retrying?: boolean;
 }) {
-  const [retrying, setRetrying] = useState(false);
+  const [retryingInternal, setRetryingInternal] = useState(false);
+  const busy = retryingInternal || Boolean(retryingExternal);
 
   return (
     <div className="rounded-[var(--radius-lg)] border border-error/30 bg-error-bg p-4 text-left">
@@ -22,10 +26,17 @@ export function ErrorState({
         <Button
           className="mt-3"
           variant="secondary"
-          loading={retrying}
+          loading={busy}
+          disabled={busy}
           onClick={() => {
-            setRetrying(true);
-            void Promise.resolve(onRetry()).finally(() => setRetrying(false));
+            void (async () => {
+              setRetryingInternal(true);
+              try {
+                await onRetry();
+              } finally {
+                setRetryingInternal(false);
+              }
+            })();
           }}
         >
           Réessayer

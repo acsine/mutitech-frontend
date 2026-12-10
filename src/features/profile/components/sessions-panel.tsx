@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Laptop, Smartphone } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -43,7 +43,8 @@ export function SessionsPanel() {
       <ErrorState
         title={t("sessionsLoadError")}
         message={t("prefsError")}
-        onRetry={() => void sessionsQuery.refetch()}
+        onRetry={() => sessionsQuery.refetch()}
+        retrying={sessionsQuery.isFetching}
       />
     );
   }

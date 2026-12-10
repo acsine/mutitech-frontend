@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -57,12 +57,13 @@ export function ModerationScreen() {
 
         <AdminQueryState
           isLoading={query.isLoading}
+          isFetching={query.isFetching}
           isError={query.isError}
           isEmpty={!query.isLoading && (query.data?.items.length ?? 0) === 0}
           emptyTitle={t("emptyTitle")}
           emptyDescription={t("emptyDescription")}
           errorMessage={query.error?.message}
-          onRetry={() => void query.refetch()}
+          onRetry={() => query.refetch()}
         >
           <ul className="space-y-3">
             {query.data?.items.map((item) => (
@@ -125,8 +126,9 @@ export function ModerationScreen() {
             />
             <Button
               type="button"
+              loading={mutation.isPending}
+              disabled={note.trim().length < 3 || mutation.isPending}
               onClick={() => setConfirmOpen(true)}
-              disabled={note.trim().length < 3}
             >
               {t("submit")}
             </Button>
@@ -139,7 +141,8 @@ export function ModerationScreen() {
           description={t("confirmDescription")}
           confirmLabel={t("confirmAction")}
           cancelLabel={t("confirmCancel")}
-          onConfirm={() => void resolve()}
+          confirmLoading={mutation.isPending}
+          onConfirm={resolve}
           onCancel={() => setConfirmOpen(false)}
         />
       </div>

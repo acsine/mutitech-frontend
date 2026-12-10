@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import { Link } from "@/navigation";
@@ -105,9 +105,10 @@ export function ServiceRequestDetailScreen({ requestId }: { requestId: string })
 
         <AdminQueryState
           isLoading={detailQ.isLoading}
+          isFetching={detailQ.isFetching}
           isError={detailQ.isError}
           errorMessage={detailQ.error?.message}
-          onRetry={() => void detailQ.refetch()}
+          onRetry={() => detailQ.refetch()}
         >
           {detailQ.data ? (
             <>
@@ -257,7 +258,7 @@ export function ServiceRequestDetailScreen({ requestId }: { requestId: string })
                     detailQ.data.status === "expired"
                   }
                   onClick={() =>
-                    void assignM.mutateAsync({
+                    assignM.mutateAsync({
                       requestId,
                       technicianUserId: selectedTechnicianId,
                     })
@@ -326,6 +327,7 @@ export function ServiceRequestDetailScreen({ requestId }: { requestId: string })
           description={t("cancelConfirmDescription")}
           confirmLabel={t("cancelConfirmAction")}
           cancelLabel={t("cancelConfirmBack")}
+          confirmLoading={cancelM.isPending}
           onConfirm={async () => {
             await cancelM.mutateAsync(requestId);
             setConfirmCancel(false);
@@ -339,7 +341,8 @@ export function ServiceRequestDetailScreen({ requestId }: { requestId: string })
           description={t("flagConfirmDescription")}
           confirmLabel={t("flagConfirmAction")}
           cancelLabel={t("cancelConfirmBack")}
-          onConfirm={() => void onFlag()}
+          confirmLoading={flagM.isPending}
+          onConfirm={onFlag}
           onCancel={() => setConfirmFlag(false)}
         />
       </div>

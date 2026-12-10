@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -72,13 +72,13 @@ export function ReviewCreateScreen({ missionId }: { missionId: string }) {
       <ReviewsQueryState
         isLoading={missionQ.isLoading}
         isError={missionQ.isError}
-        onRetry={() => void missionQ.refetch()}
+        onRetry={() => missionQ.refetch()}
       >
         {!closed ? (
           <ErrorState
             title={t("notClosedTitle")}
             message={t("notClosed")}
-            onRetry={() => void missionQ.refetch()}
+            onRetry={() => missionQ.refetch()}
           />
         ) : alreadySubmitted ? (
           <Card className="mt-6 space-y-2 p-4">

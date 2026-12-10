@@ -17,7 +17,7 @@ export default function ProfilModifierPage() {
       <ProfileQueryState
         isLoading={profileQuery.isLoading}
         isError={profileQuery.isError}
-        onRetry={() => void profileQuery.refetch()}
+        onRetry={() => profileQuery.refetch()}
       >
         {profileQuery.data ? <EditProfileForm profile={profileQuery.data} /> : null}
       </ProfileQueryState>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -20,18 +20,19 @@ import {
   useCreateAdminMutation,
   useResetUserPasswordMutation,
 } from "@/features/admin-console/hooks/use-admin-users";
+import { useToast } from "@/components/ui/toast";
 import { Link } from "@/navigation";
 import { AdminPrincipalLayout } from "./admin-layout";
 import { AdminQueryState } from "./admin-query-state";
 
 export function AdminsScreen() {
   const t = useTranslations("Admin.admins");
+  const { push: toast } = useToast();
   const mutation = useCreateAdminMutation();
   const resetMutation = useResetUserPasswordMutation();
   const adminsQuery = useAdminUsersQuery({ page: 1, limit: 50, role: "admin" });
   const [createSuccess, setCreateSuccess] = useState(false);
   const [resetUserId, setResetUserId] = useState<string | null>(null);
-  const [resetSuccess, setResetSuccess] = useState(false);
 
   const form = useForm<CreateAdminValues>({
     resolver: zodResolver(createAdminSchema),
@@ -60,6 +61,8 @@ export function AdminsScreen() {
             <Button
               type="button"
               variant="secondary"
+              loading={resetMutation.isPending && resetUserId === r.id}
+              disabled={resetMutation.isPending}
               onClick={() => setResetUserId(r.id)}
             >
               {t("resetPassword")}
@@ -68,7 +71,7 @@ export function AdminsScreen() {
         ),
       },
     ],
-    [t],
+    [t, resetMutation.isPending, resetUserId],
   );
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -80,9 +83,14 @@ export function AdminsScreen() {
 
   const confirmReset = async () => {
     if (!resetUserId) return;
-    await resetMutation.mutateAsync(resetUserId);
-    setResetUserId(null);
-    setResetSuccess(true);
+    try {
+      await resetMutation.mutateAsync(resetUserId);
+      setResetUserId(null);
+      toast(t("resetSuccess"), "success");
+    } catch (error) {
+      toast((error as Error).message || t("resetError"), "error");
+      throw error;
+    }
   };
 
   return (
@@ -98,12 +106,6 @@ export function AdminsScreen() {
             {t("createSuccess")}
           </p>
         ) : null}
-        {resetSuccess ? (
-          <p className="rounded-[var(--radius-md)] bg-brand-surface px-4 py-3 text-sm" role="status">
-            {t("resetSuccess")}
-          </p>
-        ) : null}
-
         <Card className="space-y-3 p-4">
           <h2 className="font-semibold">{t("createSection")}</h2>
           <form className="space-y-3" onSubmit={onSubmit} noValidate>
@@ -149,11 +151,12 @@ export function AdminsScreen() {
           <h2 className="font-semibold">{t("listSection")}</h2>
           <AdminQueryState
             isLoading={adminsQuery.isLoading}
+            isFetching={adminsQuery.isFetching}
             isError={adminsQuery.isError}
             isEmpty={!adminsQuery.isLoading && rows.length === 0}
             emptyTitle={t("emptyTitle")}
             errorMessage={adminsQuery.error?.message}
-            onRetry={() => void adminsQuery.refetch()}
+            onRetry={() => adminsQuery.refetch()}
           >
             <DataTable
               rows={rows}
@@ -171,7 +174,8 @@ export function AdminsScreen() {
           description={t("confirmResetDescription")}
           confirmLabel={t("confirmResetAction")}
           cancelLabel={t("confirmResetCancel")}
-          onConfirm={() => void confirmReset()}
+          confirmLoading={resetMutation.isPending}
+          onConfirm={confirmReset}
           onCancel={() => setResetUserId(null)}
         />
       </div>

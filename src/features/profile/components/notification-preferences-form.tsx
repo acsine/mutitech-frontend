@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
@@ -73,7 +73,7 @@ export function NotificationPreferencesForm() {
       <ErrorState
         title={t("prefsLoadError")}
         message={t("prefsError")}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
       />
     );
   }

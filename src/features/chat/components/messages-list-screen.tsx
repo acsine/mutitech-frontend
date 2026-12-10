@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -22,7 +22,7 @@ export function MessagesListScreen() {
       <ChatQueryState
         isLoading={threadsQ.isLoading}
         isError={threadsQ.isError}
-        onRetry={() => void threadsQ.refetch()}
+        onRetry={() => threadsQ.refetch()}
       >
         {threadsQ.threads.length === 0 ? (
           <div className="mt-6">

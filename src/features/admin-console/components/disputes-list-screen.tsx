@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -108,12 +108,13 @@ export function DisputesListScreen() {
 
         <AdminQueryState
           isLoading={query.isLoading}
+          isFetching={query.isFetching}
           isError={query.isError}
           isEmpty={!query.isLoading && rows.length === 0}
           emptyTitle={t("emptyTitle")}
           emptyDescription={t("emptyDescription")}
           errorMessage={query.error?.message}
-          onRetry={() => void query.refetch()}
+          onRetry={() => query.refetch()}
         >
           <DataTable
             rows={rows}
@@ -196,7 +197,13 @@ export function DisputesListScreen() {
                   error={form.formState.errors.payment_refund_xaf?.message}
                 />
               ) : null}
-              <Button type="submit">{t("submitResolution")}</Button>
+              <Button
+                type="submit"
+                loading={mutation.isPending}
+                disabled={mutation.isPending}
+              >
+                {t("submitResolution")}
+              </Button>
             </form>
           </Card>
         ) : null}
@@ -207,7 +214,8 @@ export function DisputesListScreen() {
           description={t("confirmDescription")}
           confirmLabel={t("confirmAction")}
           cancelLabel={t("confirmCancel")}
-          onConfirm={() => void resolve()}
+          confirmLoading={mutation.isPending}
+          onConfirm={resolve}
           onCancel={() => setConfirmOpen(false)}
         />
       </div>

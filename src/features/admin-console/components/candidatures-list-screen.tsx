@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -121,12 +121,13 @@ export function CandidaturesListScreen() {
 
         <AdminQueryState
           isLoading={query.isLoading}
+          isFetching={query.isFetching}
           isError={query.isError}
           isEmpty={!query.isLoading && rows.length === 0}
           emptyTitle={t("emptyTitle")}
           emptyDescription={t("emptyDescription")}
           errorMessage={query.error?.message}
-          onRetry={() => void query.refetch()}
+          onRetry={() => query.refetch()}
         >
           <DataTable
             rows={rows}

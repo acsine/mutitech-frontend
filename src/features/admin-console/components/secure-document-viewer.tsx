@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
@@ -19,9 +19,10 @@ export function SecureDocumentViewer({ fileId }: { fileId: string }) {
   return (
     <AdminQueryState
       isLoading={query.isLoading}
+          isFetching={query.isFetching}
       isError={query.isError}
       errorMessage={query.error?.message}
-      onRetry={() => void query.refetch()}
+      onRetry={() => query.refetch()}
     >
       {query.data ? (
         <motion.div

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -89,7 +89,7 @@ export function MissionDetailScreen({ mission }: { mission: MissionResponse }) {
             errorMessage={
               detailQ.error instanceof Error ? detailQ.error.message : undefined
             }
-            onRetry={() => void detailQ.refetch()}
+            onRetry={() => detailQ.refetch()}
           >
             {detailQ.data ? (
               <Card className="flex flex-col gap-3 p-4 lg:p-5">
@@ -146,7 +146,7 @@ export function MissionDetailScreen({ mission }: { mission: MissionResponse }) {
             errorMessage={
               detailQ.error instanceof Error ? detailQ.error.message : undefined
             }
-            onRetry={() => void detailQ.refetch()}
+            onRetry={() => detailQ.refetch()}
           >
             {detailQ.data ? (
               <Card className="flex flex-col gap-3 p-4 lg:p-5">

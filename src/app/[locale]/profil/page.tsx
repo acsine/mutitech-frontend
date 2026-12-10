@@ -21,7 +21,7 @@ export default function ProfilPage() {
           errorMessage={
             profileQuery.error instanceof Error ? profileQuery.error.message : undefined
           }
-          onRetry={() => void profileQuery.refetch()}
+          onRetry={() => profileQuery.refetch()}
         >
           {profileQuery.data ? <ProfileHub profile={profileQuery.data} /> : null}
         </ProfileQueryState>

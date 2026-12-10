@@ -7,15 +7,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** États chargement / erreur réutilisables pour les écrans profil. */
 export function ProfileQueryState({
   isLoading,
+  isFetching,
   isError,
   errorMessage,
   onRetry,
   children,
 }: {
   isLoading: boolean;
+  isFetching?: boolean;
   isError: boolean;
   errorMessage?: string;
-  onRetry: () => void;
+  onRetry: () => void | Promise<unknown>;
   children: ReactNode;
 }) {
   if (isLoading) {
@@ -32,6 +34,7 @@ export function ProfileQueryState({
         title="Erreur"
         message={errorMessage ?? "Impossible de charger votre profil."}
         onRetry={onRetry}
+        retrying={Boolean(isFetching)}
       />
     );
   }

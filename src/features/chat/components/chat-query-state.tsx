@@ -7,14 +7,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function ChatQueryState({
   isLoading,
+  isFetching,
   isError,
   onRetry,
   children,
   errorMessage,
 }: {
   isLoading: boolean;
+  isFetching?: boolean;
   isError: boolean;
-  onRetry: () => void;
+  onRetry: () => void | Promise<unknown>;
   children: ReactNode;
   errorMessage?: string;
 }) {
@@ -39,6 +41,7 @@ export function ChatQueryState({
         title="Erreur"
         message={errorMessage ?? "Impossible de charger la conversation."}
         onRetry={onRetry}
+        retrying={Boolean(isFetching)}
       />
     );
   }

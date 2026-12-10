@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import { Link } from "@/navigation";
@@ -280,7 +280,7 @@ export function NearbyRequestsScreen() {
               errorMessage={
                 nearbyQ.error instanceof Error ? nearbyQ.error.message : undefined
               }
-              onRetry={() => void nearbyQ.refetch()}
+              onRetry={() => nearbyQ.refetch()}
               isEmpty={enabled && sortedItems.length === 0 && !nearbyQ.isLoading}
               emptyTitle={t("emptyTitle")}
               emptyDescription={t("emptyBody")}

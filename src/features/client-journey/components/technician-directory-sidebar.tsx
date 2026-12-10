@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -113,7 +113,7 @@ export function TechnicianDirectorySidebar({
           isError={directory.isError}
           isEmpty={!items.length}
           emptyTitle={t("empty")}
-          onRetry={() => void directory.refetch()}
+          onRetry={() => directory.refetch()}
         >
           <ul className="scrollbar-integrated flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain pr-0.5">
             {items.map((tech) => (

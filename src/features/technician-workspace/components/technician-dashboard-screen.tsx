@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   ArrowRight,
@@ -150,7 +150,7 @@ export function TechnicianDashboardScreen() {
         isLoading={profileQ.isLoading}
         isError={profileQ.isError}
         errorMessage={profileQ.error instanceof Error ? profileQ.error.message : undefined}
-        onRetry={() => void profileQ.refetch()}
+        onRetry={() => profileQ.refetch()}
       >
         <motion.div {...fade} className="space-y-8">
           {/* Bandeau héro */}

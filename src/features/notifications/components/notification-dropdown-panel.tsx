@@ -51,7 +51,7 @@ export function NotificationDropdownPanel({
           className="min-h-9 px-2 text-xs"
           loading={markAll.isPending}
           disabled={markAll.isPending || unreadOnPage === 0}
-          onClick={() => void markAll.mutateAsync()}
+          onClick={() => markAll.mutateAsync()}
         >
           {t("markAllRead")}
         </Button>

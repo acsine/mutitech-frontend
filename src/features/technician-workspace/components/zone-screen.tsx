@@ -137,7 +137,7 @@ export function ZoneScreen() {
             </p>
           ) : null}
           {editable ? (
-            <Button type="button" loading={saveZones.isPending} onClick={() => void save()}>
+            <Button type="button" loading={saveZones.isPending} onClick={save}>
               {t("save")}
             </Button>
           ) : (

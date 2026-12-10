@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -142,6 +142,7 @@ export function ServiceRequestsListScreen() {
 
         <AdminQueryState
           isLoading={query.isLoading}
+          isFetching={query.isFetching}
           isError={query.isError}
           isEmpty={!query.isLoading && rows.length === 0}
           emptyTitle={t("emptyTitle")}
@@ -149,7 +150,7 @@ export function ServiceRequestsListScreen() {
             status ? t("emptyDescriptionFiltered") : t("emptyDescription")
           }
           errorMessage={query.error?.message}
-          onRetry={() => void query.refetch()}
+          onRetry={() => query.refetch()}
         >
           <DataTable
             rows={rows}

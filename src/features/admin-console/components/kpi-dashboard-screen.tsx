@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
@@ -60,12 +60,13 @@ export function KpiDashboardScreen() {
 
         <AdminQueryState
           isLoading={query.isLoading}
+          isFetching={query.isFetching}
           isError={query.isError}
           isEmpty={!query.isLoading && query.data === null}
           emptyTitle={t("emptyTitle")}
           emptyDescription={t("emptyDescription")}
           errorMessage={query.error?.message}
-          onRetry={() => void query.refetch()}
+          onRetry={() => query.refetch()}
         >
           {query.data ? (
             <motion.div

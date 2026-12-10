@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -68,39 +68,45 @@ export function SettingsScreen() {
 
   const commissionPercent = (Number(commissionBps) / 100).toFixed(1);
 
-  const savePaymentSettings = () => {
-    void mutations.upsertSetting.mutateAsync({
-      key: "commission_bps",
-      value: { bps: Number(commissionBps) },
-      description: t("commissionDesc"),
-    });
-    void mutations.upsertSetting.mutateAsync({
-      key: "large_work_threshold_xaf",
-      value: { xaf: Number(largeWorkXaf) },
-      description: t("largeWorkDesc"),
-    });
+  const settingsSaving = mutations.upsertSetting.isPending;
+
+  const savePaymentSettings = async () => {
+    await Promise.all([
+      mutations.upsertSetting.mutateAsync({
+        key: "commission_bps",
+        value: { bps: Number(commissionBps) },
+        description: t("commissionDesc"),
+      }),
+      mutations.upsertSetting.mutateAsync({
+        key: "large_work_threshold_xaf",
+        value: { xaf: Number(largeWorkXaf) },
+        description: t("largeWorkDesc"),
+      }),
+    ]);
   };
 
-  const saveBusinessSettings = () => {
+  const saveBusinessSettings = async () => {
     const tiers = nearbyTiers
       .split(",")
       .map((s) => Number.parseInt(s.trim(), 10))
       .filter((n) => !Number.isNaN(n));
-    void mutations.upsertSetting.mutateAsync({
-      key: "attribution_rule",
-      value: { rule: attributionRule },
-      description: t("attributionDesc"),
-    });
-    void mutations.upsertSetting.mutateAsync({
-      key: "dispute_window_hours",
-      value: { hours: Number(disputeHours) },
-      description: t("disputeDesc"),
-    });
-    void mutations.upsertSetting.mutateAsync({
-      key: "nearby_radius_km_tiers",
-      value: { tiers_km: tiers },
-      description: t("nearbyDesc"),
-    });
+    await Promise.all([
+      mutations.upsertSetting.mutateAsync({
+        key: "attribution_rule",
+        value: { rule: attributionRule },
+        description: t("attributionDesc"),
+      }),
+      mutations.upsertSetting.mutateAsync({
+        key: "dispute_window_hours",
+        value: { hours: Number(disputeHours) },
+        description: t("disputeDesc"),
+      }),
+      mutations.upsertSetting.mutateAsync({
+        key: "nearby_radius_km_tiers",
+        value: { tiers_km: tiers },
+        description: t("nearbyDesc"),
+      }),
+    ]);
   };
 
   return (
@@ -142,8 +148,9 @@ export function SettingsScreen() {
               <h2 className="font-semibold">{t("specialties")}</h2>
               <AdminQueryState
                 isLoading={specialties.isLoading}
+                isFetching={specialties.isFetching}
                 isError={specialties.isError}
-                onRetry={() => void specialties.refetch()}
+                onRetry={() => specialties.refetch()}
               >
                 <ul className="space-y-1 text-sm">
                   {specialties.data?.map((s) => (
@@ -168,8 +175,10 @@ export function SettingsScreen() {
                   <Button
                     type="button"
                     className="sm:col-span-2"
+                    loading={mutations.createSpecialty.isPending}
+                    disabled={mutations.createSpecialty.isPending}
                     onClick={() =>
-                      void mutations.createSpecialty.mutateAsync({
+                      mutations.createSpecialty.mutateAsync({
                         code: specialtyCode,
                         label: specialtyLabel,
                       })
@@ -187,8 +196,9 @@ export function SettingsScreen() {
               <h2 className="font-semibold">{t("cities")}</h2>
               <AdminQueryState
                 isLoading={cities.isLoading}
+                isFetching={cities.isFetching}
                 isError={cities.isError}
-                onRetry={() => void cities.refetch()}
+                onRetry={() => cities.refetch()}
               >
                 <Select
                   label={t("pickCity")}
@@ -210,13 +220,15 @@ export function SettingsScreen() {
                   districtName={districtName}
                   setDistrictName={setDistrictName}
                   cityId={cityId}
-                  onAddCity={() => void mutations.createCity.mutateAsync(cityName)}
+                  onAddCity={() => mutations.createCity.mutateAsync(cityName)}
                   onAddDistrict={() =>
-                    void mutations.createDistrict.mutateAsync({
+                    mutations.createDistrict.mutateAsync({
                       city_id: cityId,
                       name: districtName,
                     })
                   }
+                  cityPending={mutations.createCity.isPending}
+                  districtPending={mutations.createDistrict.isPending}
                   t={t}
                 />
               ) : null}
@@ -238,8 +250,9 @@ export function SettingsScreen() {
             <h2 className="font-semibold">{t("platform")}</h2>
             <AdminQueryState
               isLoading={catalog.isLoading}
+              isFetching={catalog.isFetching}
               isError={catalog.isError}
-              onRetry={() => void catalog.refetch()}
+              onRetry={() => catalog.refetch()}
             >
               <p className="text-sm text-muted">
                 {t("testModeBanner", {
@@ -263,7 +276,12 @@ export function SettingsScreen() {
                 onChange={(e) => setLargeWorkXaf(e.target.value)}
               />
               {canEdit ? (
-                <Button type="button" onClick={savePaymentSettings}>
+                <Button
+                  type="button"
+                  loading={settingsSaving}
+                  disabled={settingsSaving}
+                  onClick={savePaymentSettings}
+                >
                   {t("savePlatform")}
                 </Button>
               ) : (
@@ -300,7 +318,12 @@ export function SettingsScreen() {
               hint={t("nearbyTiersHint")}
             />
             {canEdit ? (
-              <Button type="button" onClick={saveBusinessSettings}>
+              <Button
+                type="button"
+                loading={settingsSaving}
+                disabled={settingsSaving}
+                onClick={saveBusinessSettings}
+              >
                 {t("saveBusiness")}
               </Button>
             ) : (
@@ -321,6 +344,8 @@ function CityDistrictEditor({
   cityId,
   onAddCity,
   onAddDistrict,
+  cityPending,
+  districtPending,
   t,
 }: {
   cityName: string;
@@ -328,8 +353,10 @@ function CityDistrictEditor({
   districtName: string;
   setDistrictName: (v: string) => void;
   cityId: string;
-  onAddCity: () => void;
-  onAddDistrict: () => void;
+  onAddCity: () => void | Promise<unknown>;
+  onAddDistrict: () => void | Promise<unknown>;
+  cityPending: boolean;
+  districtPending: boolean;
   t: (key: string, values?: Record<string, string | number>) => string;
 }) {
   return (
@@ -339,7 +366,12 @@ function CityDistrictEditor({
         value={cityName}
         onChange={(e) => setCityName(e.target.value)}
       />
-      <Button type="button" onClick={onAddCity}>
+      <Button
+        type="button"
+        loading={cityPending}
+        disabled={cityPending}
+        onClick={onAddCity}
+      >
         {t("addCity")}
       </Button>
       <Input
@@ -348,7 +380,12 @@ function CityDistrictEditor({
         onChange={(e) => setDistrictName(e.target.value)}
         disabled={!cityId}
       />
-      <Button type="button" disabled={!cityId} onClick={onAddDistrict}>
+      <Button
+        type="button"
+        loading={districtPending}
+        disabled={!cityId || districtPending}
+        onClick={onAddDistrict}
+      >
         {t("addDistrict")}
       </Button>
     </div>

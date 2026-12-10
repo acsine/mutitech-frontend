@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -18,6 +18,7 @@ import {
   userStatusSchema,
   type UserStatusValues,
 } from "@/features/admin-console/schemas/user-status.schema";
+import { useToast } from "@/components/ui/toast";
 import { Link } from "@/navigation";
 import { AdminLayout } from "./admin-layout";
 import { AdminQueryState } from "./admin-query-state";
@@ -29,13 +30,13 @@ function formatWhen(iso: string | null | undefined): string {
 
 export function UserDetailScreen({ userId }: { userId: string }) {
   const t = useTranslations("Admin.userDetail");
+  const { push: toast } = useToast();
   const query = useAdminUserDetailQuery(userId);
   const statusMutation = useUpdateUserStatusMutation();
   const resetMutation = useResetUserPasswordMutation();
 
   const [confirmStatusOpen, setConfirmStatusOpen] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
-  const [resetSuccess, setResetSuccess] = useState(false);
 
   const form = useForm<UserStatusValues>({
     resolver: zodResolver(userStatusSchema),
@@ -58,9 +59,14 @@ export function UserDetailScreen({ userId }: { userId: string }) {
 
   const applyReset = async () => {
     if (!user) return;
-    await resetMutation.mutateAsync(user.id);
-    setConfirmResetOpen(false);
-    setResetSuccess(true);
+    try {
+      await resetMutation.mutateAsync(user.id);
+      setConfirmResetOpen(false);
+      toast(t("resetSuccess"), "success");
+    } catch (error) {
+      toast((error as Error).message || t("resetError"), "error");
+      throw error;
+    }
   };
 
   return (
@@ -74,9 +80,10 @@ export function UserDetailScreen({ userId }: { userId: string }) {
 
         <AdminQueryState
           isLoading={query.isLoading}
+          isFetching={query.isFetching}
           isError={query.isError}
           errorMessage={query.error?.message}
-          onRetry={() => void query.refetch()}
+          onRetry={() => query.refetch()}
         >
           {user ? (
             <>
@@ -125,12 +132,6 @@ export function UserDetailScreen({ userId }: { userId: string }) {
                 ) : null}
               </Card>
 
-              {resetSuccess ? (
-                <p className="rounded-[var(--radius-md)] bg-brand-surface px-4 py-3 text-sm" role="status">
-                  {t("resetSuccess")}
-                </p>
-              ) : null}
-
               <Card className="space-y-3 p-4">
                 <h2 className="font-semibold">{t("actionsTitle")}</h2>
                 <Button
@@ -171,7 +172,11 @@ export function UserDetailScreen({ userId }: { userId: string }) {
                     rows={3}
                     required
                   />
-                  <Button type="submit" loading={statusMutation.isPending}>
+                  <Button
+                    type="submit"
+                    loading={statusMutation.isPending}
+                    disabled={statusMutation.isPending}
+                  >
                     {t("saveStatus")}
                   </Button>
                 </form>
@@ -186,7 +191,8 @@ export function UserDetailScreen({ userId }: { userId: string }) {
           description={t("confirmStatusDescription")}
           confirmLabel={t("confirmAction")}
           cancelLabel={t("confirmCancel")}
-          onConfirm={() => void applyStatus()}
+          confirmLoading={statusMutation.isPending}
+          onConfirm={applyStatus}
           onCancel={() => setConfirmStatusOpen(false)}
         />
         <ConfirmDialog
@@ -195,7 +201,8 @@ export function UserDetailScreen({ userId }: { userId: string }) {
           description={t("confirmResetDescription")}
           confirmLabel={t("confirmAction")}
           cancelLabel={t("confirmCancel")}
-          onConfirm={() => void applyReset()}
+          confirmLoading={resetMutation.isPending}
+          onConfirm={applyReset}
           onCancel={() => setConfirmResetOpen(false)}
         />
       </div>

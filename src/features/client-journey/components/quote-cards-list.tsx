@@ -139,7 +139,7 @@ export function QuoteCardsList({
                     <Button
                       type="button"
                       loading={accept.isPending && accept.variables === quote.id}
-                      onClick={() => void accept.mutateAsync(quote.id)}
+                      onClick={() => accept.mutateAsync(quote.id)}
                     >
                       {t("accept")}
                     </Button>
@@ -147,7 +147,7 @@ export function QuoteCardsList({
                       type="button"
                       variant="secondary"
                       loading={refuse.isPending && refuse.variables === quote.id}
-                      onClick={() => void refuse.mutateAsync(quote.id)}
+                      onClick={() => refuse.mutateAsync(quote.id)}
                     >
                       {t("refuse")}
                     </Button>
@@ -171,7 +171,7 @@ export function QuoteCardsList({
                       negotiate.isPending && negotiate.variables?.quoteId === quote.id
                     }
                     onClick={() =>
-                      void negotiate.mutateAsync({
+                      negotiate.mutateAsync({
                         quoteId: quote.id,
                         message: message.trim(),
                       })

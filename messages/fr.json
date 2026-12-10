@@ -1290,6 +1290,7 @@
       "actionsTitle": "Actions",
       "resetPassword": "Réinitialiser le mot de passe",
       "resetSuccess": "Un mot de passe temporaire a été envoyé par e-mail.",
+      "resetError": "L'envoi de l'e-mail a échoué. Réessayez ou contactez le support technique.",
       "statusTitle": "Statut du compte",
       "statusLabel": "Nouveau statut",
       "statusActive": "Actif",
@@ -1460,6 +1461,7 @@
       "viewProfile": "Fiche",
       "createSuccess": "Compte créé. Les instructions ont été envoyées par e-mail.",
       "resetSuccess": "E-mail de réinitialisation envoyé.",
+      "resetError": "L'envoi de l'e-mail a échoué. Réessayez ou contactez le support technique.",
       "emptyTitle": "Aucun administrateur"
     }
   }

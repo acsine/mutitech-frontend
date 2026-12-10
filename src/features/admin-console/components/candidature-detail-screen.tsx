@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -78,12 +78,13 @@ export function CandidatureDetailScreen({ userId }: { userId: string }) {
     <AdminLayout>
       <AdminQueryState
         isLoading={detail.isLoading}
+        isFetching={detail.isFetching}
         isError={detail.isError}
         isEmpty={!detail.isLoading && !detail.isError && data === undefined}
         emptyTitle={t("notFoundTitle")}
         emptyDescription={t("notFoundDescription")}
         errorMessage={detail.error?.message}
-        onRetry={() => void detail.refetch()}
+        onRetry={() => detail.refetch()}
       >
         {data ? (
           <motion.div
@@ -270,7 +271,7 @@ export function CandidatureDetailScreen({ userId }: { userId: string }) {
               confirmLabel={t("confirmAction")}
               cancelLabel={t("confirmCancel")}
               confirmLoading={mutation.isPending}
-              onConfirm={() => runDecision()}
+              onConfirm={runDecision}
               onCancel={() => {
                 if (!mutation.isPending) {
                   setConfirmOpen(false);

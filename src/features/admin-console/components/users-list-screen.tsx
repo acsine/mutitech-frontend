@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -142,12 +142,13 @@ export function UsersListScreen() {
 
         <AdminQueryState
           isLoading={query.isLoading}
+          isFetching={query.isFetching}
           isError={query.isError}
           isEmpty={!query.isLoading && rows.length === 0}
           emptyTitle={t("emptyTitle")}
           emptyDescription={t("emptyDescription")}
           errorMessage={query.error?.message}
-          onRetry={() => void query.refetch()}
+          onRetry={() => query.refetch()}
         >
           <DataTable
             rows={rows}
@@ -211,7 +212,9 @@ export function UsersListScreen() {
                 rows={3}
                 required
               />
-              <Button type="submit">{t("saveStatus")}</Button>
+              <Button type="submit" loading={mutation.isPending} disabled={mutation.isPending}>
+                {t("saveStatus")}
+              </Button>
             </form>
           </Card>
         ) : null}
@@ -222,7 +225,8 @@ export function UsersListScreen() {
           description={t("confirmDescription")}
           confirmLabel={t("confirmAction")}
           cancelLabel={t("confirmCancel")}
-          onConfirm={() => void applyStatus()}
+          confirmLoading={mutation.isPending}
+          onConfirm={applyStatus}
           onCancel={() => setConfirmOpen(false)}
         />
       </div>

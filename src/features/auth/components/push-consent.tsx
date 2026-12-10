@@ -90,12 +90,12 @@ export function PushConsentGate({ enabled }: { enabled: boolean }) {
       confirmLabel={t("pushAccept")}
       cancelLabel={t("pushDecline")}
       onConfirm={async () => {
-        setOpen(false);
         await persist(true);
+        setOpen(false);
       }}
       onCancel={async () => {
-        setOpen(false);
         await persist(false);
+        setOpen(false);
       }}
     />
   );

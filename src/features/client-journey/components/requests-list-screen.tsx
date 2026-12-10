@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo } from "react";
 import { Link } from "@/navigation";
@@ -115,7 +115,7 @@ export function RequestsListScreen() {
             isEmpty={!items.length}
             emptyTitle={t("empty")}
             emptyDescription={t("emptyHint")}
-            onRetry={() => void listQ.refetch()}
+            onRetry={() => listQ.refetch()}
           >
             {/* Mobile + tablette : cartes */}
             <ul className="flex flex-col gap-3 lg:hidden">

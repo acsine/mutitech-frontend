@@ -102,6 +102,7 @@ export function DeleteAccountForm() {
         title={t("deleteConfirmTitle")}
         description={t("deleteConfirmBody")}
         confirmLabel={t("deleteConfirmAction")}
+        confirmLoading={mutation.isPending}
         onConfirm={confirmDelete}
         onCancel={() => setConfirmOpen(false)}
       />

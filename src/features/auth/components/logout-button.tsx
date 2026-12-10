@@ -32,7 +32,7 @@ export function LogoutButton({
       className={cn("min-h-11 gap-2", className)}
       loading={logout.isPending}
       disabled={logout.isPending}
-      onClick={() => logout.mutate()}
+      onClick={() => logout.mutateAsync()}
     >
       {showIcon ? <LogOut className="size-4 shrink-0" aria-hidden /> : null}
       {label}

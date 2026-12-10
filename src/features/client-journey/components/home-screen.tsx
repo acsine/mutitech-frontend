@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
@@ -332,7 +332,7 @@ export function HomeScreen() {
             isError={directory.isError}
             isEmpty={pageItems.length === 0}
             emptyTitle={t("noTechnicians")}
-            onRetry={() => void directory.refetch()}
+            onRetry={() => directory.refetch()}
           >
             <TechniciansMapErrorBoundary>
               <TechniciansLeafletMap

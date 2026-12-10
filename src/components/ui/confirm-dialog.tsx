@@ -61,7 +61,13 @@ export function ConfirmDialog({
             disabled={busy}
             onClick={() => {
               setConfirming(true);
-              void Promise.resolve(onConfirm()).finally(() => setConfirming(false));
+              void (async () => {
+                try {
+                  await onConfirm();
+                } finally {
+                  setConfirming(false);
+                }
+              })();
             }}
           >
             {confirmLabel}

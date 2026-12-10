@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
@@ -38,7 +38,7 @@ export function ApplicationStatusScreen() {
         isLoading={query.isLoading}
         isError={query.isError}
         errorMessage={query.error instanceof Error ? query.error.message : undefined}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
       >
         {profile ? (
           <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_minmax(14rem,16rem)] lg:items-start lg:gap-6">

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -63,7 +63,7 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
         errorMessage={
           paymentQ.error instanceof Error ? paymentQ.error.message : undefined
         }
-        onRetry={() => void paymentQ.refetch()}
+        onRetry={() => paymentQ.refetch()}
       >
         {payment ? (
           <div className="mt-4 space-y-4">
@@ -166,7 +166,7 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
                 type="button"
                 fullWidth
                 loading={declareSimple.isPending}
-                onClick={() => void declareSimple.mutateAsync(payment.id)}
+                onClick={() => declareSimple.mutateAsync(payment.id)}
               >
                 {t("declareSimple")}
               </Button>
@@ -198,7 +198,7 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
                   type="button"
                   fullWidth
                   loading={initiate.isPending}
-                  onClick={() => {
+                  onClick={async () => {
                     const parsed = Number.parseInt(chargeAmount.replace(/\s/g, ""), 10);
                     if (!validateChargeAmount(parsed, minCharge, remaining)) {
                       setAmountError(t("chargeAmountError", { min: minCharge, max: remaining }));
@@ -206,7 +206,7 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
                     }
                     const key = paymentKey ?? createPaymentKey();
                     if (!paymentKey) setPaymentKey(key);
-                    void initiate.mutateAsync({
+                    await initiate.mutateAsync({
                       paymentId: payment.id,
                       phone: phone || undefined,
                       amountXaf: parsed,

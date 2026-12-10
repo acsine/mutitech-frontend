@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function TechnicianQueryState({
   isLoading,
+  isFetching,
   isError,
   errorMessage,
   isEmpty,
@@ -17,13 +18,14 @@ export function TechnicianQueryState({
   children,
 }: {
   isLoading: boolean;
+  isFetching?: boolean;
   isError: boolean;
   errorMessage?: string;
   isEmpty?: boolean;
   emptyTitle?: string;
   emptyDescription?: string;
   emptyAction?: ReactNode;
-  onRetry?: () => void;
+  onRetry?: () => void | Promise<unknown>;
   children: ReactNode;
 }) {
   if (isLoading) {
@@ -41,6 +43,7 @@ export function TechnicianQueryState({
         title="Une erreur est survenue"
         message={errorMessage ?? "Chargement impossible."}
         onRetry={onRetry}
+        retrying={Boolean(isFetching)}
       />
     );
   }

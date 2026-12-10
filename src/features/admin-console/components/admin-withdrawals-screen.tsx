@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -41,8 +41,9 @@ export function AdminWithdrawalsScreen() {
 
         <AdminQueryState
           isLoading={listQ.isLoading}
+          isFetching={listQ.isFetching}
           isError={listQ.isError}
-          onRetry={() => void listQ.refetch()}
+          onRetry={() => listQ.refetch()}
         >
           <div className="flex flex-col gap-3">
             {listQ.data?.map((row) => (
@@ -86,9 +87,14 @@ export function AdminWithdrawalsScreen() {
                   <div className="flex flex-wrap gap-2">
                     <Button
                       type="button"
-                      loading={decision.isPending}
+                      loading={
+                        decision.isPending &&
+                        decision.variables?.payoutId === row.id &&
+                        decision.variables?.decision === "approve"
+                      }
+                      disabled={decision.isPending}
                       onClick={() =>
-                        void decision.mutateAsync({ payoutId: row.id, decision: "approve" })
+                        decision.mutateAsync({ payoutId: row.id, decision: "approve" })
                       }
                     >
                       {t("approve")}
@@ -96,9 +102,14 @@ export function AdminWithdrawalsScreen() {
                     <Button
                       type="button"
                       variant="secondary"
-                      loading={decision.isPending}
+                      loading={
+                        decision.isPending &&
+                        decision.variables?.payoutId === row.id &&
+                        decision.variables?.decision === "reject"
+                      }
+                      disabled={decision.isPending}
                       onClick={() =>
-                        void decision.mutateAsync({ payoutId: row.id, decision: "reject" })
+                        decision.mutateAsync({ payoutId: row.id, decision: "reject" })
                       }
                     >
                       {t("reject")}

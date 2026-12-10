@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function AdminQueryState({
   isLoading,
+  isFetching,
   isError,
   isEmpty,
   errorMessage,
@@ -16,12 +17,14 @@ export function AdminQueryState({
   children,
 }: {
   isLoading: boolean;
+  /** Refetch en cours (garde le loader sur « Réessayer » si l’erreur persiste). */
+  isFetching?: boolean;
   isError: boolean;
   isEmpty?: boolean;
   errorMessage?: string;
   emptyTitle?: string;
   emptyDescription?: string;
-  onRetry?: () => void;
+  onRetry?: () => void | Promise<unknown>;
   children: ReactNode;
 }) {
   if (isLoading) {
@@ -38,6 +41,7 @@ export function AdminQueryState({
         title="Erreur"
         message={errorMessage ?? "Impossible de charger les données."}
         onRetry={onRetry}
+        retrying={Boolean(isFetching)}
       />
     );
   }

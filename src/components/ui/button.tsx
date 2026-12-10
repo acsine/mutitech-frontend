@@ -2,7 +2,7 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { Loader2 } from "lucide-react";
-import type { ButtonHTMLAttributes } from "react";
+import { useCallback, useState, type ButtonHTMLAttributes, type MouseEvent } from "react";
 import { cn } from "@/lib/cn";
 
 const buttonVariants = cva(
@@ -35,8 +35,18 @@ const buttonVariants = cva(
   },
 );
 
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    value != null &&
+    typeof value === "object" &&
+    "then" in value &&
+    typeof (value as PromiseLike<unknown>).then === "function"
+  );
+}
+
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
   VariantProps<typeof buttonVariants> & {
+    /** Forcer l’affichage du loader (ex. mutation TanStack). */
     loading?: boolean;
   };
 
@@ -46,20 +56,40 @@ export function Button({
   variant,
   fullWidth,
   size,
-  loading,
+  loading: loadingProp,
   disabled,
   children,
+  onClick,
+  type = "button",
   ...props
 }: ButtonProps) {
+  const [internalLoading, setInternalLoading] = useState(false);
+  const busy = Boolean(loadingProp) || internalLoading;
+
+  const handleClick = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      if (busy || disabled) return;
+      const outcome = onClick?.(event);
+      if (isPromiseLike(outcome)) {
+        setInternalLoading(true);
+        void Promise.resolve(outcome).finally(() => {
+          setInternalLoading(false);
+        });
+      }
+    },
+    [busy, disabled, onClick],
+  );
+
   return (
     <button
-      type="button"
+      type={type}
       className={cn(buttonVariants({ variant, fullWidth, size }), className)}
-      disabled={disabled ?? loading}
-      aria-busy={loading ?? undefined}
+      disabled={disabled ?? busy}
+      aria-busy={busy ? true : undefined}
+      onClick={handleClick}
       {...props}
     >
-      {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+      {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
       {children}
     </button>
   );
