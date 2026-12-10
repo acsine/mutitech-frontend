@@ -35,7 +35,11 @@ export function SessionHydrator() {
           return;
         }
 
-        await bffRefreshSession();
+        try {
+          await bffRefreshSession();
+        } catch {
+          /* API indisponible : conserver le jeton mémoire/localStorage si présent */
+        }
       } finally {
         useSessionStore.getState().setAuthBootstrapDone(true);
       }

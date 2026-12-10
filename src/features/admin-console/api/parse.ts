@@ -74,6 +74,17 @@ export const paginatedUsersSchema = z.object({
   pages: z.number(),
 });
 
+export const adminUserDetailSchema = adminUserSchema.extend({
+  status_reason: z.string().nullable().optional(),
+  email_verified_at: z.string().nullable().optional(),
+  must_change_password: z.boolean(),
+  active_sessions_count: z.number().int(),
+  technician_profile_status: z.string().nullable().optional(),
+  mfa_enabled: z.boolean().optional(),
+});
+
+export type AdminUserDetail = z.infer<typeof adminUserDetailSchema>;
+
 export const disputeSchema = z.object({
   id: z.string(),
   request_id: z.string(),
@@ -121,6 +132,7 @@ export const moderationListSchema = z.object({
 export const auditItemSchema = z.object({
   id: z.string(),
   actor_user_id: z.string().nullable(),
+  actor_email: z.string().nullable().optional(),
   action: z.string(),
   resource_type: z.string(),
   resource_id: z.string().nullable(),
@@ -248,11 +260,19 @@ export const adminSignedUrlSchema = z.object({
   url: z.string().min(1),
 });
 
+export const platformSettingCatalogItemSchema = z.object({
+  key: z.string(),
+  label_fr: z.string(),
+  description_fr: z.string(),
+  category: z.string(),
+  value: z.record(z.unknown()),
+  is_default: z.boolean(),
+});
+
 export const createAdminResponseSchema = z.object({
   user_id: z.string(),
   email: z.string(),
   display_name: z.string(),
   role: z.string(),
-  temporary_password: z.string(),
   message: z.string(),
 });

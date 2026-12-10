@@ -63,6 +63,28 @@ export function getSessionActions() {
   return useSessionStore.getState();
 }
 
+/** Écrit immédiatement la session en localStorage (avant rechargement complet post-login). */
+export function flushPersistedSession(): void {
+  if (typeof window === "undefined") return;
+  const persist = useSessionStore.persist;
+  if (persist && "persist" in persist && typeof persist.persist === "function") {
+    persist.persist();
+    return;
+  }
+  const { accessToken, expiresAt, user } = useSessionStore.getState();
+  try {
+    window.localStorage.setItem(
+      SESSION_PERSIST_KEY,
+      JSON.stringify({
+        state: { accessToken, expiresAt, user },
+        version: 0,
+      }),
+    );
+  } catch {
+    /* mode privé / quota */
+  }
+}
+
 /**
  * Rafraîchissement proactif au bootstrap (cookie présent, jeton absent ou bientôt expiré).
  */

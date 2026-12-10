@@ -86,7 +86,7 @@ export function VerifyEmailScreen() {
         });
         setReturnTo(null);
         setPushEnabled(data.user.role === "client" || data.user.role === "technician");
-        navigateAfterAuth(path, locale, router);
+        navigateAfterAuth(path, locale);
       }
     } catch (err) {
       setAttempts((a) => Math.max(0, a - 1));

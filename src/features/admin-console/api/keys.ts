@@ -23,6 +23,7 @@ export const adminKeys = {
   candidatureDetail: (userId: string) =>
     [...adminKeys.all, "candidature", userId] as const,
   users: (filters: UserListFilters) => [...adminKeys.all, "users", filters] as const,
+  userDetail: (userId: string) => [...adminKeys.all, "user", userId] as const,
   disputes: (status?: string) => [...adminKeys.all, "disputes", status ?? ""] as const,
   moderation: () => [...adminKeys.all, "moderation"] as const,
   requests: (filters: ServiceRequestListFilters) =>
@@ -34,5 +35,6 @@ export const adminKeys = {
   cities: () => [...adminKeys.all, "cities"] as const,
   districts: (cityId: string) => [...adminKeys.all, "districts", cityId] as const,
   setting: (key: string) => [...adminKeys.all, "setting", key] as const,
+  settingsCatalog: () => [...adminKeys.all, "settings-catalog"] as const,
   signedUrl: (fileId: string) => [...adminKeys.all, "signed-url", fileId] as const,
 };

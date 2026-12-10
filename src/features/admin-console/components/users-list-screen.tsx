@@ -20,6 +20,7 @@ import {
   userStatusSchema,
   type UserStatusValues,
 } from "@/features/admin-console/schemas/user-status.schema";
+import { Link } from "@/navigation";
 import { AdminLayout } from "./admin-layout";
 import { AdminQueryState } from "./admin-query-state";
 
@@ -69,9 +70,17 @@ export function UsersListScreen() {
         header: t("colActions"),
         accessor: () => "",
         cell: (r) => (
-          <Button type="button" variant="secondary" onClick={() => setSelectedUser(r)}>
-            {t("manageStatus")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/admin/utilisateurs/${r.id}`}
+              className="inline-flex min-h-10 items-center rounded-[var(--radius-md)] border border-hairline px-3 text-sm font-semibold text-brand-strong"
+            >
+              {t("viewDetail")}
+            </Link>
+            <Button type="button" variant="secondary" onClick={() => setSelectedUser(r)}>
+              {t("manageStatus")}
+            </Button>
+          </div>
         ),
       },
     ],

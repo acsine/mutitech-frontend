@@ -916,6 +916,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get User Detail */
+        get: operations["get_user_detail_api_v1_admin_users__id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset User Password */
+        post: operations["reset_user_password_api_v1_admin_users__id__reset_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/{id}/status": {
         parameters: {
             query?: never;
@@ -1099,6 +1133,23 @@ export interface paths {
         put?: never;
         /** Create District */
         post: operations["create_district_api_v1_admin_districts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Settings */
+        get: operations["list_settings_api_v1_admin_settings_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2509,6 +2560,50 @@ export interface components {
             /** Doc Type */
             doc_type: string;
         };
+        /**
+         * AdminUserDetailResponse
+         * @description Fiche utilisateur pour la console admin.
+         */
+        AdminUserDetailResponse: {
+            /** Id */
+            id: string;
+            /** Email */
+            email: string;
+            /** Display Name */
+            display_name: string;
+            /** City */
+            city?: string | null;
+            /** District */
+            district?: string | null;
+            /** Role */
+            role: string;
+            /** Status */
+            status: string;
+            /** Status Reason */
+            status_reason?: string | null;
+            /** Technician Verified */
+            technician_verified: boolean;
+            /** Email Verified At */
+            email_verified_at?: string | null;
+            /** Must Change Password */
+            must_change_password: boolean;
+            /** Active Sessions Count */
+            active_sessions_count: number;
+            /** Technician Profile Status */
+            technician_profile_status?: string | null;
+            /**
+             * Mfa Enabled
+             * @default false
+             */
+            mfa_enabled: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Last Login At */
+            last_login_at?: string | null;
+        };
         /** AdminUserItem */
         AdminUserItem: {
             /** Id */
@@ -2589,6 +2684,8 @@ export interface components {
             id: string;
             /** Actor User Id */
             actor_user_id: string | null;
+            /** Actor Email */
+            actor_email?: string | null;
             /** Action */
             action: string;
             /** Resource Type */
@@ -2598,9 +2695,7 @@ export interface components {
             /** Reason */
             reason: string | null;
             /** Metadata Json */
-            metadata_json: {
-                [key: string]: unknown;
-            };
+            metadata_json: Record<string, never>;
             /**
              * Created At
              * Format: date-time
@@ -2609,7 +2704,10 @@ export interface components {
         };
         /** Body_multipart_upload_api_v1_files_uploads_multipart_post */
         Body_multipart_upload_api_v1_files_uploads_multipart_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /** Category */
             category: string;
@@ -2777,8 +2875,6 @@ export interface components {
             display_name: string;
             /** Role */
             role: string;
-            /** Temporary Password */
-            temporary_password: string;
             /** Message */
             message: string;
         };
@@ -3177,9 +3273,7 @@ export interface components {
             /** Body */
             body: string;
             /** Data Json */
-            data_json: {
-                [key: string]: unknown;
-            };
+            data_json: Record<string, never>;
             /** Read At */
             read_at: string | null;
             /**
@@ -3788,9 +3882,7 @@ export interface components {
             /** Status */
             status: string;
             /** Otp */
-            otp: {
-                [key: string]: unknown;
-            };
+            otp: Record<string, never>;
         };
         /**
          * ReplyJSON
@@ -4106,9 +4198,7 @@ export interface components {
         /** SettingUpsert */
         SettingUpsert: {
             /** Value */
-            value: {
-                [key: string]: unknown;
-            };
+            value: Record<string, never>;
             /** Description */
             description?: string | null;
         };
@@ -4400,10 +4490,6 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
         };
         /** WalletResponse */
         WalletResponse: {
@@ -5421,7 +5507,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": null;
                 };
             };
             /** @description Validation Error */
@@ -5474,7 +5560,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": null;
                 };
             };
             /** @description Validation Error */
@@ -5527,7 +5613,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": null;
                 };
             };
             /** @description Validation Error */
@@ -5624,6 +5710,66 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaginatedUsersResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_user_detail_api_v1_admin_users__id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_user_password_api_v1_admin_users__id__reset_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -6037,6 +6183,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_settings_api_v1_admin_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
         };

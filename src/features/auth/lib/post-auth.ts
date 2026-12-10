@@ -6,8 +6,11 @@ export function resolvePostAuthPath(
   user: SessionUser,
   opts?: { adminTotpAcknowledged?: boolean; adminPasswordChanged?: boolean },
 ): string {
-  if (user.must_change_password && isAdminRole(user.role)) {
-    return "/admin/premiere-connexion";
+  if (user.must_change_password) {
+    if (isAdminRole(user.role)) {
+      return "/admin/premiere-connexion";
+    }
+    return "/profil/securite?obligatoire=1";
   }
   if (
     isAdminRole(user.role) &&

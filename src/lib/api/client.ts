@@ -21,8 +21,14 @@ async function refreshAccessToken(): Promise<string | null> {
         method: "POST",
         credentials: "include",
       });
-      if (res.status === 204 || !res.ok) {
+      if (res.status === 204) {
         getSessionActions().clearSession();
+        return null;
+      }
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          getSessionActions().clearSession();
+        }
         return null;
       }
       const body = (await res.json()) as {

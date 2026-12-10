@@ -1,5 +1,4 @@
 import { routing } from "@/i18n/routing";
-import { routeNeedsRefreshCookie } from "@/features/auth/lib/roles";
 
 function localizedPath(path: string, locale: string): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
@@ -10,18 +9,9 @@ function localizedPath(path: string, locale: string): string {
 }
 
 /**
- * Après login / OTP : navigation complète si le middleware exige le cookie refresh,
- * sinon le routeur client peut suffire (/accueil public client).
+ * Après login / OTP : rechargement complet pour que le cookie httpOnly soit visible
+ * au middleware avant toute route protégée (/technicien, /admin, /demandes, etc.).
  */
-export function navigateAfterAuth(
-  path: string,
-  locale: string,
-  router: { refresh: () => void; replace: (href: string) => void },
-): void {
-  if (routeNeedsRefreshCookie(path)) {
-    window.location.assign(localizedPath(path, locale));
-    return;
-  }
-  router.refresh();
-  router.replace(path);
+export function navigateAfterAuth(path: string, locale: string): void {
+  window.location.assign(localizedPath(path, locale));
 }

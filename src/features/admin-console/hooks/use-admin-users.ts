@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api/client";
 import { adminKeys, type UserListFilters } from "@/features/admin-console/api/keys";
 import {
+  adminUserDetailSchema,
   createAdminResponseSchema,
   paginatedUsersSchema,
 } from "@/features/admin-console/api/parse";
@@ -27,6 +28,31 @@ export function useAdminUsersQuery(filters: UserListFilters) {
   });
 }
 
+export function useAdminUserDetailQuery(userId: string) {
+  return useQuery({
+    queryKey: adminKeys.userDetail(userId),
+    queryFn: async () => {
+      const data = await apiFetch<unknown>(`/api/v1/admin/users/${userId}`);
+      return adminUserDetailSchema.parse(data);
+    },
+    enabled: Boolean(userId),
+  });
+}
+
+export function useResetUserPasswordMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (userId: string) => {
+      await apiFetch(`/api/v1/admin/users/${userId}/reset-password`, {
+        method: "POST",
+      });
+    },
+    onSuccess: (_data, userId) => {
+      void qc.invalidateQueries({ queryKey: adminKeys.userDetail(userId) });
+    },
+  });
+}
+
 export function useUpdateUserStatusMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -43,8 +69,9 @@ export function useUpdateUserStatusMutation() {
         body: JSON.stringify(body),
       });
     },
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       void qc.invalidateQueries({ queryKey: adminKeys.all });
+      void qc.invalidateQueries({ queryKey: adminKeys.userDetail(variables.userId) });
     },
   });
 }

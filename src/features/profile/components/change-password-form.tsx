@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useToast } from "@/components/ui/toast";
+import { useSessionStore } from "@/features/auth/store/session";
 import { useProfileQuery } from "@/features/profile/hooks/use-profile-query";
 import { useChangePasswordMutation } from "@/features/profile/hooks/use-change-password";
 import { buildPasswordRules } from "@/features/profile/lib/password-rules";
@@ -15,7 +16,11 @@ import {
   type ChangePasswordValues,
 } from "@/features/profile/schemas/change-password.schema";
 
-export function ChangePasswordForm() {
+export function ChangePasswordForm({
+  onSuccessClearForced,
+}: {
+  onSuccessClearForced?: boolean;
+}) {
   const t = useTranslations("Profile");
   const { push } = useToast();
   const profileQuery = useProfileQuery();
@@ -43,6 +48,16 @@ export function ChangePasswordForm() {
   const onSubmit = handleSubmit(async (values) => {
     try {
       await mutation.mutateAsync(values);
+      if (onSuccessClearForced) {
+        const state = useSessionStore.getState();
+        if (state.user) {
+          state.setSession({
+            accessToken: state.accessToken ?? "",
+            expiresAt: state.expiresAt ?? Date.now(),
+            user: { ...state.user, must_change_password: false },
+          });
+        }
+      }
       push(t("passwordSuccess"), "success");
       reset();
     } catch (error) {

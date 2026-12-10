@@ -2,7 +2,11 @@ import { buildDeviceInfo } from "@/lib/api/device";
 import { parseFastApiDetail } from "@/lib/api/problem";
 import type { components } from "@/lib/api/schema";
 import type { OtpPurpose } from "@/features/auth/store/auth-flow";
-import { getSessionActions, type SessionUser } from "@/features/auth/store/session";
+import {
+  flushPersistedSession,
+  getSessionActions,
+  type SessionUser,
+} from "@/features/auth/store/session";
 
 type LoginResponse = components["schemas"]["LoginResponse"];
 type RegisterResponse = components["schemas"]["RegisterResponse"];
@@ -36,11 +40,15 @@ async function readBffError(response: Response): Promise<never> {
 }
 
 function applySessionFromLogin(body: LoginResponse): void {
-  getSessionActions().setSession({
+  const actions = getSessionActions();
+  actions.setSession({
     accessToken: body.access_token,
     expiresAt: Date.now() + body.expires_in * 1000,
     user: body.user as SessionUser,
   });
+  // Évite d’attendre SessionHydrator après une connexion fraîche.
+  actions.setAuthBootstrapDone(true);
+  flushPersistedSession();
 }
 
 export async function bffLogin(payload: {
@@ -169,13 +177,23 @@ export async function bffHasRefreshCookie(): Promise<boolean> {
   return Boolean(body.has_session);
 }
 
+function shouldClearSessionOnRefreshFailure(status: number): boolean {
+  return status === 401 || status === 403;
+}
+
 export async function bffRefreshSession(): Promise<boolean> {
   const response = await fetch("/api/auth/refresh", {
     method: "POST",
     credentials: "include",
   });
-  if (response.status === 204 || !response.ok) {
+  if (response.status === 204) {
     getSessionActions().clearSession();
+    return false;
+  }
+  if (!response.ok) {
+    if (shouldClearSessionOnRefreshFailure(response.status)) {
+      getSessionActions().clearSession();
+    }
     return false;
   }
   const body = (await response.json()) as LoginResponse;

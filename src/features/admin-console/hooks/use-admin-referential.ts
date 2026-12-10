@@ -7,6 +7,7 @@ import { adminKeys } from "@/features/admin-console/api/keys";
 import {
   citySchema,
   districtSchema,
+  platformSettingCatalogItemSchema,
   settingSchema,
   specialtySchema,
 } from "@/features/admin-console/api/parse";
@@ -41,6 +42,16 @@ export function useDistrictsQuery(cityId: string | undefined) {
     queryFn: async () => {
       const data = await apiFetch<unknown>(`/api/v1/admin/cities/${cityId}/districts`);
       return list(districtSchema).parse(data);
+    },
+  });
+}
+
+export function usePlatformSettingsCatalogQuery() {
+  return useQuery({
+    queryKey: adminKeys.settingsCatalog(),
+    queryFn: async () => {
+      const data = await apiFetch<unknown>("/api/v1/admin/settings");
+      return z.array(platformSettingCatalogItemSchema).parse(data);
     },
   });
 }

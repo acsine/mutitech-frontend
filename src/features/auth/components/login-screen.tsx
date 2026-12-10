@@ -72,7 +72,7 @@ export function LoginScreen() {
         },
       );
       setReturnTo(null);
-      navigateAfterAuth(path, locale, router);
+      navigateAfterAuth(path, locale);
     } catch (error) {
       const err = error as Error & { status?: number; retryAfterSeconds?: number };
       if (err.status === 503 || err.message.includes("indisponible")) {
