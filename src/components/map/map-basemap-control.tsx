@@ -4,9 +4,9 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import type { MapBasemapId } from "@/components/map/map-tiles";
 
-const BASEMAP_OPTIONS: MapBasemapId[] = ["satellite", "topo", "street"];
+const BASEMAP_OPTIONS: MapBasemapId[] = ["street", "satellite"];
 
-/** Commutateur plan / relief / satellite (coin carte, >= 44 px tactile). */
+/** Commutateur plan / satellite — choix utilisateur, persistant en local. */
 export function MapBasemapControl({
   value,
   onChange,

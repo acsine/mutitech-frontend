@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tag } from "@/components/ui/tag";
 import { useQuoteActions } from "@/features/client-journey/hooks/use-quotes";
-import { computeLaborCommissionSplit } from "@/lib/commission";
+import { QuotePayinFeeHint } from "@/features/client-journey/components/quote-payin-fee-hint";
 import type { QuoteResponse } from "@/features/client-journey/api/parse";
 
 type QuoteCardsListProps = {
@@ -43,7 +43,6 @@ export function QuoteCardsList({
   return (
     <ul className="space-y-4">
       {quotes.map((quote) => {
-        const split = computeLaborCommissionSplit(quote.labor_xaf);
         const breakdown = quote.parts_breakdown ?? [];
         const hasMessage = Boolean(quote.technician_message?.trim());
 
@@ -113,9 +112,9 @@ export function QuoteCardsList({
                   {t("breakdown", {
                     labor: quote.labor_xaf,
                     parts: quote.parts_xaf,
-                    commission: split.commissionXaf,
                   })}
                 </p>
+                <QuotePayinFeeHint laborXaf={quote.labor_xaf} worstCaseCm />
               </div>
 
               <dl className="grid gap-2 text-sm sm:grid-cols-2">

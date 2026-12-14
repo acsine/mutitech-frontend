@@ -18,6 +18,7 @@ export function ClientDesktopNav({
   declareLabel,
   authSlot,
   bellSlot,
+  localeSlot,
   overlay = false,
 }: {
   items: NavItem[];
@@ -25,6 +26,7 @@ export function ClientDesktopNav({
   declareLabel: string;
   authSlot?: ReactNode;
   bellSlot?: ReactNode;
+  localeSlot?: ReactNode;
   overlay?: boolean;
 }) {
   return (
@@ -35,6 +37,7 @@ export function ClientDesktopNav({
       ariaLabel="Navigation principale"
       trailing={
         <>
+          {localeSlot}
           {bellSlot}
           {authSlot}
           <ButtonLink href={declareHref}>{declareLabel}</ButtonLink>

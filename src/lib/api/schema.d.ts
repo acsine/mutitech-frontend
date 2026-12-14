@@ -1850,6 +1850,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments/{payment_id}/provider-syncs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Payment Provider Syncs
+         * @description Journal des vérifications SasPay (verify) pour un paiement.
+         */
+        get: operations["list_payment_provider_syncs_api_v1_payments__payment_id__provider_syncs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wallet": {
         parameters: {
             query?: never;
@@ -3372,6 +3392,11 @@ export interface components {
             requested_xaf: number;
             /** Provider Amount Xaf */
             provider_amount_xaf: number;
+            /**
+             * Provider Fee Xaf
+             * @default 0
+             */
+            provider_fee_xaf: number;
             /** Booked Xaf */
             booked_xaf: number;
             /** Commission Xaf */
@@ -3382,6 +3407,14 @@ export interface components {
             status: string;
             /** Provider Reference */
             provider_reference: string | null;
+            /** Provider Status */
+            provider_status?: string | null;
+            /** Provider Last Synced At */
+            provider_last_synced_at?: string | null;
+            /** Provider Transaction Reference */
+            provider_transaction_reference?: string | null;
+            /** Checkout Url */
+            checkout_url?: string | null;
             /** Test Mode */
             test_mode: boolean;
             /**
@@ -3391,6 +3424,49 @@ export interface components {
             created_at: string;
             /** Confirmed At */
             confirmed_at: string | null;
+        };
+        /**
+         * PaymentProviderSyncItem
+         * @description Entrée du journal verify PSP.
+         */
+        PaymentProviderSyncItem: {
+            /** Id */
+            id: string;
+            /** Charge Id */
+            charge_id?: string | null;
+            /** Payment Id */
+            payment_id: string;
+            /** Provider Payment Id */
+            provider_payment_id?: string | null;
+            /** Source */
+            source: string;
+            /** Provider Status */
+            provider_status: string;
+            /** Debited Amount Xaf */
+            debited_amount_xaf?: number | null;
+            /** Net Amount Xaf */
+            net_amount_xaf?: number | null;
+            /** Provider Transaction Reference */
+            provider_transaction_reference?: string | null;
+            /** Outcome */
+            outcome: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** PaymentProviderSyncListResponse */
+        PaymentProviderSyncListResponse: {
+            /** Items */
+            items: components["schemas"]["PaymentProviderSyncItem"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
         };
         /**
          * PaymentCreateRequest
@@ -3425,6 +3501,16 @@ export interface components {
             remaining_xaf: number;
             /** Min Charge Xaf */
             min_charge_xaf: number;
+            /**
+             * Estimated Provider Fee Xaf
+             * @default 0
+             */
+            estimated_provider_fee_xaf: number;
+            /**
+             * Client Payable Xaf
+             * @default 0
+             */
+            client_payable_xaf: number;
             /** Provider Charged Xaf */
             provider_charged_xaf: number;
             /** Test Mode */
@@ -3443,6 +3529,8 @@ export interface components {
             provider: string;
             /** Provider Reference */
             provider_reference: string | null;
+            /** Checkout Url */
+            checkout_url?: string | null;
             /** Dispute Frozen */
             dispute_frozen: boolean;
             /** Hold Release At */
@@ -4481,6 +4569,8 @@ export interface components {
             verified: boolean;
             /** Must Change Password */
             must_change_password: boolean;
+            /** Locale */
+            locale?: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -7542,6 +7632,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_payment_provider_syncs_api_v1_payments__payment_id__provider_syncs_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentProviderSyncListResponse"];
                 };
             };
             /** @description Validation Error */

@@ -25,7 +25,7 @@ export function AppBreadcrumbs({ className }: { className?: string }) {
 
   return (
     <Breadcrumbs
-      className={cn(className)}
+      className={cn("min-w-0 max-w-full", className)}
       ariaLabel={t("ariaLabel")}
       items={items}
     />

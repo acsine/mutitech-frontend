@@ -12,7 +12,7 @@ export function ErrorState({
 }: {
   title: string;
   message: string;
-  onRetry?: () => void | Promise<void>;
+  onRetry?: () => void | Promise<unknown>;
   retrying?: boolean;
 }) {
   const [retryingInternal, setRetryingInternal] = useState(false);

@@ -9,10 +9,7 @@ const ESRI_IMAGERY_ATTRIBUTION =
 const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributeurs';
 
-const TOPO_ATTRIBUTION =
-  'Relief &copy; <a href="https://opentopomap.org\">OpenTopoMap</a> (&copy; OpenStreetMap, SRTM)';
-
-/** Tuiles : satellite (bâtiments, végétation), relief topographique ou plan classique. */
+/** Tuiles : plan OpenStreetMap ou vue satellite (Esri). */
 export function MapBasemapLayers({ basemap }: { basemap: MapBasemapId }) {
   if (basemap === "satellite") {
     return (
@@ -29,16 +26,6 @@ export function MapBasemapLayers({ basemap }: { basemap: MapBasemapId }) {
           opacity={0.55}
         />
       </>
-    );
-  }
-
-  if (basemap === "topo") {
-    return (
-      <TileLayer
-        attribution={TOPO_ATTRIBUTION}
-        url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
-        maxZoom={17}
-      />
     );
   }
 

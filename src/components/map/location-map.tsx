@@ -2,13 +2,33 @@
 
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/cn";
 import type { MapMarker } from "@/components/map/map-types";
+
+export const DEFAULT_LOCATION_MAP_CLASS =
+  "h-56 min-h-[14rem] w-full sm:h-[min(42dvh,22rem)] lg:min-h-[18rem]";
+
+function MapChunkSkeleton({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas",
+        DEFAULT_LOCATION_MAP_CLASS,
+        className,
+      )}
+      aria-busy="true"
+      aria-label="Chargement de la carte"
+    >
+      <Skeleton className="absolute inset-0 rounded-[inherit]" />
+    </div>
+  );
+}
 
 const MapCanvas = dynamic(
   () => import("@/components/map/map-canvas").then((m) => m.MapCanvas),
   {
     ssr: false,
-    loading: () => <Skeleton className="h-56 w-full rounded-card" aria-hidden />,
+    loading: () => <MapChunkSkeleton />,
   },
 );
 
@@ -35,7 +55,7 @@ export function LocationMap({
       interactive={interactive}
       onCenterChange={onCenterChange}
       ariaLabel={ariaLabel}
-      className={className}
+      className={cn(DEFAULT_LOCATION_MAP_CLASS, className)}
     />
   );
 }

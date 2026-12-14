@@ -5,11 +5,14 @@ export function Logo({
   className,
   size = "md",
   onDark = false,
+  variant = "full",
 }: {
   className?: string;
   size?: "sm" | "md";
   /** Texte clair sur hero ou barre sombre. */
   onDark?: boolean;
+  /** `icon` : pictogramme seul (barre mobile étroite). */
+  variant?: "full" | "icon";
 }) {
   const box = size === "sm" ? "size-9" : "size-11";
   const text = size === "sm" ? "text-lg" : "text-xl";
@@ -38,10 +41,12 @@ export function Logo({
           />
         </svg>
       </span>
-      <span className={cn("font-extrabold tracking-tight", text)}>
-        <span className={onDark ? "text-white" : "text-trust"}>MULTI</span>
-        <span className={onDark ? "text-white" : "text-brand"}>-TECH</span>
-      </span>
+      {variant === "full" ? (
+        <span className={cn("font-extrabold tracking-tight", text)}>
+          <span className={onDark ? "text-white" : "text-trust"}>MULTI</span>
+          <span className={onDark ? "text-white" : "text-brand"}>-TECH</span>
+        </span>
+      ) : null}
     </div>
   );
 }

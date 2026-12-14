@@ -8,18 +8,20 @@ import { clampServiceZoneRadiusKm } from "@/features/technician-workspace/lib/se
 
 type CityOption = { id: string; name?: string; label?: string };
 
+export type TechnicianRegistrationSyncOutcome =
+  | { kind: "no_files" }
+  | { kind: "success" }
+  | { kind: "partial"; message: string };
+
 /**
  * Après vérification e-mail : pousse brouillon + pièces vers l’API puis soumet la candidature.
  */
 export async function syncTechnicianRegistrationAfterVerify(
   cities: CityOption[],
-): Promise<void> {
-  const { registerRole, technicianRegistrationFiles } = useAuthFlowStore.getState();
-  if (registerRole !== "technician") return;
-
-  const files = technicianRegistrationFiles;
+): Promise<TechnicianRegistrationSyncOutcome> {
+  const files = useAuthFlowStore.getState().technicianRegistrationFiles;
   if (!files.photo || !files.identityFront || !files.identityBack) {
-    return;
+    return { kind: "no_files" };
   }
 
   // Profil brouillon (créé côté auth à la vérification e-mail) — sans effet si déjà là.
@@ -107,4 +109,5 @@ export async function syncTechnicianRegistrationAfterVerify(
   draft.patchIdentity({ photoFileId: photoFileId.fileId });
   draft.patchDocuments({ identityFileIds: [frontFileId.fileId, backFileId.fileId] });
   useAuthFlowStore.getState().clearTechnicianRegistrationFiles();
+  return { kind: "success" };
 }

@@ -18,7 +18,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "MULTI-TECH",
   description:
-    "Plateforme de mise en relation clients et techniciens — Douala, Yaoundé.",
+    "Plateforme de mise en relation clients et techniciens — tout le Cameroun.",
   manifest: "/manifest.webmanifest",
 };
 

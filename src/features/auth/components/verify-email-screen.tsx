@@ -10,10 +10,12 @@ import { AssistanceCard } from "@/features/auth/components/assistance-card";
 import { useCountdown } from "@/features/auth/hooks/use-countdown";
 import { maskEmail } from "@/features/auth/lib/mask-email";
 import { navigateAfterAuth } from "@/features/auth/lib/navigate-after-auth";
+import { resolveAuthNavigationLocale } from "@/lib/i18n/app-locale";
 import { resolveAfterAuth } from "@/features/auth/lib/post-auth-redirect";
 import { syncTechnicianRegistrationAfterVerify } from "@/features/auth/lib/sync-technician-registration";
+import { writeAuthFlash } from "@/features/auth/lib/auth-flash";
 import { apiFetch } from "@/lib/api/client";
-import { z } from "zod";
+import { parseReferentialCities } from "@/lib/referential/parse-referential-cities";
 import { bffForgotPassword, bffOtpRequest, bffOtpVerify } from "@/features/auth/api/auth-bff";
 import { writePasswordResetSession } from "@/features/auth/lib/password-reset-session";
 import { parseOtpMeta, useAuthFlowStore } from "@/features/auth/store/auth-flow";
@@ -31,7 +33,6 @@ export function VerifyEmailScreen() {
   const setOtpMeta = useAuthFlowStore((s) => s.setOtpMeta);
   const returnTo = useAuthFlowStore((s) => s.returnTo);
   const setReturnTo = useAuthFlowStore((s) => s.setReturnTo);
-
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
@@ -69,24 +70,44 @@ export function VerifyEmailScreen() {
       }
       if (data.user) {
         const flow = useAuthFlowStore.getState();
-        if (data.user.role === "technician" || flow.registerRole === "technician") {
+        const isTechnicianRegistration =
+          data.user.role === "technician" || flow.registerRole === "technician";
+        let redirectOverride: string | null = null;
+        if (isTechnicianRegistration) {
           try {
             const citiesRaw = await apiFetch<unknown>("/api/v1/referential/cities");
-            const cities = z
-              .array(z.object({ id: z.string(), name: z.string().optional() }))
-              .parse(citiesRaw);
-            await syncTechnicianRegistrationAfterVerify(cities);
-          } catch {
-            /* le technicien pourra compléter depuis /technicien/candidature */
+            const cities = parseReferentialCities(citiesRaw);
+            const outcome = await syncTechnicianRegistrationAfterVerify(cities);
+            if (outcome.kind === "no_files") {
+              writeAuthFlash({
+                tone: "info",
+                message: t("verifyTechnicianFilesMissing"),
+              });
+              redirectOverride = "/technicien/candidature";
+            } else if (outcome.kind === "partial") {
+              writeAuthFlash({ tone: "info", message: outcome.message });
+              redirectOverride = "/technicien/candidature";
+            }
+          } catch (error) {
+            const message =
+              error instanceof Error ? error.message : t("verifyTechnicianSyncFailed");
+            writeAuthFlash({ tone: "error", message });
+            redirectOverride = "/technicien/candidature";
           }
         }
-        const path = resolveAfterAuth(data.user, returnTo, {
-          adminPasswordChanged: flow.adminFirstPasswordDone,
-          adminTotpAcknowledged: flow.adminTotpAcknowledged,
-        });
+        const path =
+          redirectOverride ??
+          resolveAfterAuth(data.user, returnTo, {
+            adminPasswordChanged: flow.adminFirstPasswordDone,
+            adminTotpAcknowledged: flow.adminTotpAcknowledged,
+          });
         setReturnTo(null);
         setPushEnabled(data.user.role === "client" || data.user.role === "technician");
-        navigateAfterAuth(path, locale);
+        navigateAfterAuth(
+          path,
+          resolveAuthNavigationLocale(data.user?.locale, locale),
+        );
+        return;
       }
     } catch (err) {
       setAttempts((a) => Math.max(0, a - 1));

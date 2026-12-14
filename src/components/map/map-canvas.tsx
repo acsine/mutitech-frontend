@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { cn } from "@/lib/cn";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   AttributionControl,
   MapContainer,
@@ -13,6 +14,7 @@ import {
 import { MapBasemapControl } from "@/components/map/map-basemap-control";
 import { MapBasemapLayers } from "@/components/map/map-basemap-layers";
 import { useMapBasemap } from "@/components/map/use-map-basemap";
+import { DEFAULT_MAP_ZOOM } from "@/components/map/map-tiles";
 import type { MapMarker } from "@/components/map/map-types";
 import "leaflet/dist/leaflet.css";
 
@@ -77,9 +79,24 @@ function MapClickPlacePin({
   return null;
 }
 
-/**
- * Carte Leaflet — fond satellite par défaut (relief, bâtiments, végétation).
- */
+/** Leaflet calcule mal la taille si le conteneur vient d’apparaître (wizard, onglet). */
+function MapInvalidateSize() {
+  const map = useMap();
+  useEffect(() => {
+    const run = () => map.invalidateSize({ animate: false });
+    run();
+    const id = window.setTimeout(run, 120);
+    const onResize = () => run();
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [map]);
+  return null;
+}
+
+/** Carte Leaflet avec choix plan / satellite (préférence utilisateur). */
 export function MapCanvas({
   center,
   markers = [],
@@ -97,70 +114,54 @@ export function MapCanvas({
 }) {
   const canInteract = interactive !== false;
   const [basemap, setBasemap] = useMapBasemap();
+  const [mapReady, setMapReady] = useState(false);
   const safeCenter = isValidCenter(center) ? center : FALLBACK_CENTER;
   const position: [number, number] = [safeCenter.latitude, safeCenter.longitude];
-  const mapZoom = basemap === "satellite" ? 16 : 14;
-
   return (
     <div
       className={cn(
-        "multitech-leaflet-map relative z-0 h-full min-h-52 w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline",
+        "multitech-leaflet-map relative z-0 w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline",
+        "h-56 min-h-[14rem] sm:h-[min(42dvh,22rem)]",
         className,
       )}
       role="region"
       aria-label={ariaLabel}
+      aria-busy={mapReady ? undefined : true}
     >
+      {!mapReady ? (
+        <Skeleton
+          className="absolute inset-0 z-[500] rounded-[inherit]"
+          aria-hidden
+        />
+      ) : null}
       <MapContainer
         center={position}
-        zoom={mapZoom}
+        zoom={DEFAULT_MAP_ZOOM}
         scrollWheelZoom={canInteract}
         dragging={canInteract}
         attributionControl={false}
-        className="size-full [&_.leaflet-container]:size-full [&_.leaflet-container]:rounded-[inherit]"
+        className="absolute inset-0 [&_.leaflet-container]:!size-full [&_.leaflet-container]:rounded-[inherit]"
+        whenReady={() => {
+          setMapReady(true);
+        }}
       >
+        <MapInvalidateSize />
         <MapBasemapLayers basemap={basemap} />
         {/* prefix=false : pas de logo Leaflet ; attributions des fournisseurs de tuiles. */}
         <AttributionControl prefix={false} position="bottomright" />
-        <div className="leaflet-top leaflet-left mt-2 ml-2 !pointer-events-none">
-          <MapBasemapControl value={basemap} onChange={setBasemap} />
-        </div>
-        <Marker
-          position={position}
-          icon={pinIcon}
-          draggable={canInteract && Boolean(onCenterChange)}
-          eventHandlers={
-            onCenterChange
-              ? {
-                  dragend: (event) => {
-                    const point = event.target.getLatLng();
-                    onCenterChange(point.lat, point.lng);
-                  },
-                }
-              : undefined
-          }
-        />
-        {markers.map((marker) => (
+        <MapClickPlacePin enabled={canInteract} onCenterChange={onCenterChange} />
+        <ExternalCenterSync center={safeCenter} enabled={canInteract} />
+        <Marker position={position} icon={pinIcon} interactive={false} />
+        {markers.map((m) => (
           <Marker
-            key={marker.id}
-            position={[marker.latitude, marker.longitude]}
-            icon={
-              marker.obfuscated
-                ? L.divIcon({
-                    className: "",
-                    html: '<span class="block size-3 rounded-full bg-warning"></span>',
-                    iconSize: [12, 12],
-                    iconAnchor: [6, 6],
-                  })
-                : pinIcon
-            }
+            key={m.id}
+            position={[m.latitude, m.longitude]}
+            icon={pinIcon}
           />
         ))}
-        {canInteract && onCenterChange ? (
-          <>
-            <MapClickPlacePin enabled={canInteract} onCenterChange={onCenterChange} />
-            <ExternalCenterSync center={safeCenter} enabled={canInteract} />
-          </>
-        ) : null}
+        <div className="leaflet-top leaflet-right z-[400] mt-2 mr-2">
+          <MapBasemapControl value={basemap} onChange={setBasemap} />
+        </div>
       </MapContainer>
     </div>
   );

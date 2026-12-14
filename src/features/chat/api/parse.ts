@@ -16,6 +16,8 @@ const messageSchema = z.object({
   sender_user_id: z.string(),
   kind: z.string(),
   body_text: z.string().nullable(),
+  body_text_original: z.string().nullable().optional(),
+  translation_applied: z.boolean().optional(),
   file_id: z.string().nullable(),
   created_at: z.string(),
 });
@@ -56,6 +58,8 @@ export function parseMessageList(payload: unknown) {
 export function parseMessage(payload: unknown) {
   return messageSchema.parse(payload);
 }
+
+export { messageSchema };
 
 export function parseMissionListForChat(payload: unknown) {
   return missionListSchema.parse(payload);

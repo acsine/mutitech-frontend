@@ -1,4 +1,7 @@
-const MAX_BYTES = 5 * 1024 * 1024;
+import {
+  MAX_UPLOAD_OUTPUT_BYTES,
+  MAX_UPLOAD_SOURCE_IMAGE_BYTES,
+} from "@/lib/files/upload-limits";
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export class ImageCompressError extends Error {
@@ -32,10 +35,12 @@ export async function compressImageForUpload(
   filename: string;
 }> {
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-    throw new ImageCompressError("Formats acceptés : JPG, PNG ou WebP (5 Mo max).");
+    throw new ImageCompressError(
+      "Formats acceptés : JPG, PNG ou WebP (jusqu’à 24 Mo, compression automatique).",
+    );
   }
-  if (file.size > MAX_BYTES) {
-    throw new ImageCompressError("Image trop volumineuse (5 Mo maximum).");
+  if (file.size > MAX_UPLOAD_SOURCE_IMAGE_BYTES) {
+    throw new ImageCompressError("Image trop volumineuse (24 Mo maximum avant compression).");
   }
 
   const maxEdge = options?.maxEdge ?? 1280;
@@ -75,6 +80,12 @@ export async function compressImageForUpload(
       quality,
     );
   });
+
+  if (blob.size > MAX_UPLOAD_OUTPUT_BYTES) {
+    throw new ImageCompressError(
+      "Image encore trop lourde après compression. Rapprochez-vous ou choisissez une photo plus nette.",
+    );
+  }
 
   return {
     blob,

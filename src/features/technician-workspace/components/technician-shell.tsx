@@ -15,6 +15,8 @@ import { LogoutButton } from "@/features/auth/components/logout-button";
 import { useSessionStore } from "@/features/auth/store/session";
 import type { SidebarItem } from "@/components/ui/sidebar-nav";
 import { NotificationBellLink } from "@/features/notifications";
+import { AuthFlashToaster } from "@/features/auth/components/auth-flash-toaster";
+import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 
 function WorkspaceUserChip({ roleLabel }: { roleLabel: string }) {
   const user = useSessionStore((s) => s.user);
@@ -75,11 +77,15 @@ export function TechnicianShell({ children }: { children: ReactNode }) {
       }
       topBar={
         <>
+          <LocaleSwitcher size="compact" />
           <NotificationBellLink />
-          <WorkspaceUserChip roleLabel={t("roleLabel")} />
+          <div className="hidden sm:block">
+            <WorkspaceUserChip roleLabel={t("roleLabel")} />
+          </div>
         </>
       }
     >
+      <AuthFlashToaster />
       {children}
     </WorkspaceShell>
   );

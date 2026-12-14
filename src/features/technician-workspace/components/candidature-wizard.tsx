@@ -484,9 +484,11 @@ function DocumentsStep({
       ) : null}
       <ValidatedFileField
         label={t("docCniFront")}
+        hint={t("docUploadHint")}
         accept="image/jpeg,image/png,image/webp,application/pdf"
         uploading={idFrontUpload.isUploading}
         progress={idFrontUpload.progress}
+        error={idFrontUpload.error}
         onValidateAndSelect={async (file) => {
           validateIdentityDocumentBeforeUpload(file);
           const fileId = await idFrontUpload.uploadFile(file);
@@ -497,9 +499,11 @@ function DocumentsStep({
       />
       <ValidatedFileField
         label={t("docCniBack")}
+        hint={t("docUploadHint")}
         accept="image/jpeg,image/png,image/webp,application/pdf"
         uploading={idBackUpload.isUploading}
         progress={idBackUpload.progress}
+        error={idBackUpload.error}
         onValidateAndSelect={async (file) => {
           validateIdentityDocumentBeforeUpload(file);
           const fileId = await idBackUpload.uploadFile(file);

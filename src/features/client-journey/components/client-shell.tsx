@@ -12,6 +12,9 @@ import { LogoutButton } from "@/features/auth/components/logout-button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { buildDeclareHref } from "@/features/client-journey/lib/declare-entry";
 import { NotificationBellLink } from "@/features/notifications";
+import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import { MobileTopUtilityBar } from "@/components/layout/mobile-top-utility-bar";
+import { ClientMobileHeaderBrand } from "@/features/client-journey/components/client-mobile-header-brand";
 
 export function ClientShell({
   children,
@@ -59,27 +62,42 @@ export function ClientShell({
       declareHref={declareHref}
       declareLabel={tHome("declareCta")}
       authSlot={authSlot}
+      localeSlot={<LocaleSwitcher />}
       bellSlot={user ? <NotificationBellLink /> : null}
       overlay={layout === "landing"}
     />
   );
 
+  const mobileUtilityBar =
+    layout === "landing" ? null : (
+      <MobileTopUtilityBar
+        leading={<ClientMobileHeaderBrand />}
+        trailing={
+          <>
+            {!user ? (
+              <ButtonLink
+                href="/connexion"
+                variant="ghost"
+                className="min-h-10 px-2 text-xs font-semibold"
+              >
+                {tAuth("ctaLogin")}
+              </ButtonLink>
+            ) : null}
+            <LocaleSwitcher size="compact" />
+            {user ? <NotificationBellLink /> : null}
+          </>
+        }
+      />
+    );
+
   return (
-    <>
-    {user ? (
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-end p-3 lg:hidden">
-        <div className="pointer-events-auto">
-          <NotificationBellLink className="bg-surface/95 shadow-[var(--shadow-1)] backdrop-blur-sm" />
-        </div>
-      </div>
-    ) : null}
     <AppShell
       navItems={nav}
       layout={layout === "wide" ? "wide" : layout}
       header={header}
+      mobileUtilityBar={mobileUtilityBar}
     >
       {children}
     </AppShell>
-    </>
   );
 }

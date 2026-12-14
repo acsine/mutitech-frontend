@@ -42,7 +42,7 @@ export function BottomNav({
       )}
       aria-label="Navigation principale"
     >
-      <ul className="mx-auto flex max-w-lg justify-between px-2 py-2">
+      <ul className="mx-auto flex max-w-lg justify-between px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         {items.map((item) => {
           const active = isBottomNavActive(pathname, item.href, items);
           const Icon = item.icon;

@@ -2,7 +2,10 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { components } from "@/lib/api/schema";
 
-export type SessionUser = components["schemas"]["UserSummary"];
+export type SessionUser = components["schemas"]["UserSummary"] & {
+  /** Présent côté API ; aligner openapi lors de la prochaine génération. */
+  locale?: string;
+};
 
 /** Clé localStorage — utilisée aussi dans les tests pour réinitialiser. */
 export const SESSION_PERSIST_KEY = "mt-auth-session";

@@ -13,7 +13,10 @@ const IDENTITY_MIME = new Set([
   "image/webp",
   "application/pdf",
 ]);
-const MAX_IDENTITY_BYTES = 5 * 1024 * 1024;
+import {
+  MAX_UPLOAD_OUTPUT_BYTES,
+  MAX_UPLOAD_SOURCE_IMAGE_BYTES,
+} from "@/lib/files/upload-limits";
 
 /** Contrôle client avant tout appel presign (photo de profil). */
 export function validateProfilePhotoBeforeUpload(file: File): void {
@@ -32,7 +35,15 @@ export function validateIdentityDocumentBeforeUpload(file: File): void {
   if (!IDENTITY_MIME.has(file.type)) {
     throw new ValidateUploadError("Formats acceptés : JPG, PNG, WebP ou PDF.");
   }
-  if (file.size > MAX_IDENTITY_BYTES) {
-    throw new ValidateUploadError("Fichier trop volumineux (5 Mo maximum).");
+  const max =
+    file.type === "application/pdf"
+      ? MAX_UPLOAD_OUTPUT_BYTES
+      : MAX_UPLOAD_SOURCE_IMAGE_BYTES;
+  if (file.size > max) {
+    throw new ValidateUploadError(
+      file.type === "application/pdf"
+        ? "PDF trop volumineux (5 Mo maximum)."
+        : "Photo trop lourde (24 Mo max.) — elle sera compressée avant envoi.",
+    );
   }
 }

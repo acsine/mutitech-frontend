@@ -50,8 +50,12 @@ export function uploadBlobWithProgress(
       if (xhr.status >= 200 && xhr.status < 300) resolve();
       let detail = "Échec de l’envoi du fichier. Réessayez.";
       try {
-        const body = JSON.parse(xhr.responseText) as { detail?: string };
-        if (typeof body.detail === "string") detail = body.detail;
+        const body = JSON.parse(xhr.responseText) as {
+          detail?: string;
+          message?: string;
+        };
+        if (typeof body.message === "string") detail = body.message;
+        else if (typeof body.detail === "string") detail = body.detail;
       } catch {
         /* corps non JSON */
       }

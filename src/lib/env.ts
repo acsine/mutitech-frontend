@@ -33,6 +33,9 @@ const clientSchema = z.object({
     .default("false")
     .transform((v) => v === "true"),
   NEXT_PUBLIC_PAYMENT_TEST_CHARGE_XAF: z.coerce.number().int().min(1).default(100),
+  /** Frais SasPay payin estimés (bps), aligné SASPAY_PAYIN_FEE_BPS. */
+  NEXT_PUBLIC_PAYIN_FEE_BPS: z.coerce.number().int().min(0).max(5000).default(150),
+  NEXT_PUBLIC_PAYIN_FEE_FIXED_XAF: z.coerce.number().int().min(0).default(0),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
 });
 
@@ -67,6 +70,8 @@ function readClientEnv() {
       process.env.NEXT_PUBLIC_PAYMENT_SIMPLE_MODE_ENABLED,
     NEXT_PUBLIC_PAYMENT_TEST_MODE: process.env.NEXT_PUBLIC_PAYMENT_TEST_MODE,
     NEXT_PUBLIC_PAYMENT_TEST_CHARGE_XAF: process.env.NEXT_PUBLIC_PAYMENT_TEST_CHARGE_XAF,
+    NEXT_PUBLIC_PAYIN_FEE_BPS: process.env.NEXT_PUBLIC_PAYIN_FEE_BPS,
+    NEXT_PUBLIC_PAYIN_FEE_FIXED_XAF: process.env.NEXT_PUBLIC_PAYIN_FEE_FIXED_XAF,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
   });
 }

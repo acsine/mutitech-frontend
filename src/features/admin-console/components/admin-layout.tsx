@@ -21,6 +21,7 @@ import { LogoutButton } from "@/features/auth/components/logout-button";
 import type { SidebarItem } from "@/components/ui/sidebar-nav";
 import { AdminGuard } from "./admin-guard";
 import { NotificationBellLink } from "@/features/notifications";
+import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 
 function AdminUserChip() {
   const user = useSessionStore((s) => s.user);
@@ -74,6 +75,7 @@ function AdminShellContent({ children }: { children: ReactNode }) {
       }
       topBar={
         <>
+          <LocaleSwitcher />
           <NotificationBellLink />
           <AdminUserChip />
         </>

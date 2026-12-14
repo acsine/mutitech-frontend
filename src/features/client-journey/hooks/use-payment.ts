@@ -5,23 +5,17 @@ import { apiFetch } from "@/lib/api/client";
 import { clientJourneyKeys } from "@/features/client-journey/api/keys";
 import { parsePayment } from "@/features/client-journey/api/parse";
 import { createIdempotencyKey } from "@/features/client-journey/lib/idempotency";
-import { PAYMENT_STATUS } from "@/features/client-journey/lib/status";
 import type { components } from "@/lib/api/schema";
-
-const POLL_STATUSES = new Set<string>([
-  PAYMENT_STATUS.awaitingProvider,
-  PAYMENT_STATUS.pending,
-  PAYMENT_STATUS.draft,
-]);
+import type { PayinNetworkCode } from "@/lib/phone/cameroon-momo-network";
 
 export function usePaymentQuery(requestId: string, enabled: boolean) {
   return useQuery({
     queryKey: clientJourneyKeys.payment(requestId),
     enabled,
-    refetchInterval: (query) => {
-      const status = query.state.data?.status;
-      return status && POLL_STATUSES.has(status) ? 4000 : false;
-    },
+    // Mise à jour via SSE (paiement.confirme / paiement.echoue) — pas de polling HTTP.
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
     queryFn: async () => {
       try {
         const data = await apiFetch<unknown>(`/api/v1/requests/${requestId}/payment`);
@@ -46,17 +40,22 @@ export function usePaymentMutations(requestId: string) {
     mutationFn: async ({
       paymentId,
       phone,
+      network,
       amountXaf,
       idempotencyKey,
     }: {
       paymentId: string;
       phone?: string;
+      network?: PayinNetworkCode;
       amountXaf?: number;
       idempotencyKey: string;
     }) => {
-      const body: components["schemas"]["PaymentCreateRequest"] = {
+      const body: components["schemas"]["PaymentCreateRequest"] & {
+        network?: PayinNetworkCode | null;
+      } = {
         payment_id: paymentId,
         phone: phone ?? null,
+        network: network ?? null,
         amount_xaf: amountXaf ?? null,
       };
       const data = await apiFetch<unknown>("/api/v1/payments", {
@@ -85,9 +84,23 @@ export function usePaymentMutations(requestId: string) {
     onSuccess: refresh,
   });
 
+  const switchToSecured = useMutation({
+    mutationFn: async (paymentId: string) => {
+      const body = { payment_id: paymentId };
+      const data = await apiFetch<unknown>("/api/v1/payments/switch-to-secured", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      return parsePayment(data);
+    },
+    onSuccess: refresh,
+  });
+
   return {
     initiate,
     declareSimple,
+    switchToSecured,
     createPaymentKey: () => createIdempotencyKey("payment"),
   };
 }

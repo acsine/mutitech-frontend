@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/navigation";
+import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { Logo } from "@/components/ui/logo";
 import { cn } from "@/lib/cn";
 
@@ -68,16 +69,19 @@ export function AuthShell({
       </aside>
 
       <div className="scrollbar-integrated flex min-h-dvh flex-col overflow-y-auto lg:h-dvh lg:max-h-dvh lg:min-h-0 lg:bg-canvas">
-        <header className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-4 border-b border-transparent bg-canvas/90 px-4 py-4 backdrop-blur-sm lg:justify-end lg:px-10 lg:py-4 xl:px-14">
-          <Link href="/accueil" className="lg:hidden" aria-label={t("backHome")}>
+        <header className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-hairline bg-canvas/90 px-4 py-3 backdrop-blur-sm pt-[max(0.5rem,env(safe-area-inset-top))] lg:justify-end lg:px-10 lg:py-4 xl:px-14">
+          <Link href="/accueil" className="shrink-0 lg:hidden" aria-label={t("backHome")}>
             <Logo />
           </Link>
-          <Link
-            href="/accueil"
-            className="min-h-11 rounded-[var(--radius-md)] border border-hairline bg-surface px-4 py-2 text-[0.8125rem] font-semibold text-ink-primary hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong"
-          >
-            {t("backHome")}
-          </Link>
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+            <LocaleSwitcher size="compact" />
+            <Link
+              href="/accueil"
+              className="min-h-10 rounded-[var(--radius-md)] border border-hairline bg-surface px-3 py-2 text-[0.8125rem] font-semibold text-ink-primary hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong sm:min-h-11 sm:px-4"
+            >
+              {t("backHome")}
+            </Link>
+          </div>
         </header>
         <main
           id="contenu-principal"

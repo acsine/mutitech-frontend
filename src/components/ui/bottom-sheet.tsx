@@ -13,6 +13,7 @@ export function BottomSheet({
   onClose,
   size = "default",
   closeLabel = "Fermer",
+  dismissible = true,
 }: {
   open: boolean;
   title: string;
@@ -23,15 +24,17 @@ export function BottomSheet({
   /** `wide` : fiche détail sur bureau (max ~48rem). */
   size?: "default" | "wide";
   closeLabel?: string;
+  /** false : pas de fermeture par backdrop / Échap / bouton X (attente bloquante). */
+  dismissible?: boolean;
 }) {
   useEffect(() => {
-    if (!open) return;
+    if (!open || !dismissible) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [dismissible, open, onClose]);
 
   if (!open) return null;
 
@@ -39,12 +42,16 @@ export function BottomSheet({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4">
-      <button
-        type="button"
-        className="absolute inset-0 cursor-default"
-        aria-label={closeLabel}
-        onClick={onClose}
-      />
+      {dismissible ? (
+        <button
+          type="button"
+          className="absolute inset-0 cursor-default"
+          aria-label={closeLabel}
+          onClick={onClose}
+        />
+      ) : (
+        <div className="absolute inset-0 cursor-default" aria-hidden />
+      )}
       <section
         className={cn(
           "relative z-10 flex w-full max-h-[min(92dvh,42rem)] flex-col",
@@ -60,14 +67,16 @@ export function BottomSheet({
           <h2 id="sheet-title" className="flex-1 text-lg font-bold leading-snug text-ink-primary sm:text-xl">
             {title}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-muted transition-colors hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-trust"
-            aria-label={closeLabel}
-          >
-            <X className="size-5" aria-hidden />
-          </button>
+          {dismissible ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-muted transition-colors hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-trust"
+              aria-label={closeLabel}
+            >
+              <X className="size-5" aria-hidden />
+            </button>
+          ) : null}
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 scrollbar-subtle">{children}</div>
         {footer ? (

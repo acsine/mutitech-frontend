@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { serverEnv } from "@/lib/env";
 
+/** Délai max BFF → FastAPI (évite des refresh bloqués plusieurs minutes si l’API redémarre). */
+const UPSTREAM_TIMEOUT_MS = 15_000;
+
 /** Échec réseau vers FastAPI (souvent API ou Docker arrêté en local). */
 export class UpstreamUnavailableError extends Error {
   readonly code = "API_UNAVAILABLE" as const;
@@ -26,10 +29,15 @@ export async function fetchUpstream(
 ): Promise<Response> {
   const base = serverEnv.API_BASE_URL.replace(/\/$/, "");
   const url = path.startsWith("http") ? path : `${base}${path.startsWith("/") ? path : `/${path}`}`;
+  const { signal: callerSignal, ...rest } = init ?? {};
+  const signal = callerSignal ?? AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
   try {
-    return await fetch(url, init);
+    return await fetch(url, { ...rest, signal });
   } catch (error) {
-    if (isFetchRefused(error)) {
+    if (
+      isFetchRefused(error) ||
+      (error instanceof DOMException && error.name === "TimeoutError")
+    ) {
       throw new UpstreamUnavailableError();
     }
     throw error;

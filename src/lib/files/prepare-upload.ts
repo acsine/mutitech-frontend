@@ -1,8 +1,11 @@
 import type { PresignUploadCategory } from "@/lib/files/presign-upload";
 import { compressImageForUpload, ImageCompressError } from "@/lib/files/compress-image";
 import { processProfileImage, ProfileImageError } from "@/features/profile/lib/image";
+import {
+  MAX_UPLOAD_OUTPUT_BYTES,
+  MAX_UPLOAD_SOURCE_IMAGE_BYTES,
+} from "@/lib/files/upload-limits";
 
-const MAX_BYTES = 5 * 1024 * 1024;
 const PDF = "application/pdf";
 
 export class PrepareUploadError extends Error {
@@ -19,23 +22,18 @@ export type PreparedUpload = {
   previewUrl?: string;
 };
 
-function assertMaxSize(file: File): void {
-  if (file.size > MAX_BYTES) {
-    throw new PrepareUploadError("Fichier trop volumineux (5 Mo maximum).");
-  }
-}
-
 /**
- * Prépare tout fichier avant presign + PUT R2 : images compressées en JPEG,
- * PDF transmis tel quel (déjà sous la limite).
+ * Prépare tout fichier avant presign + proxy R2 : images compressées en JPEG,
+ * PDF transmis tel quel sous la limite serveur.
  */
 export async function prepareFileForUpload(
   file: File,
   category: PresignUploadCategory,
 ): Promise<PreparedUpload> {
-  assertMaxSize(file);
-
   if (file.type === PDF) {
+    if (file.size > MAX_UPLOAD_OUTPUT_BYTES) {
+      throw new PrepareUploadError("PDF trop volumineux (5 Mo maximum).");
+    }
     if (category === "profile_photo" || category === "request_photo") {
       throw new PrepareUploadError("Ce type de fichier attend une image (JPG, PNG ou WebP).");
     }
@@ -44,6 +42,10 @@ export async function prepareFileForUpload(
       contentType: file.type,
       filename: file.name,
     };
+  }
+
+  if (file.size > MAX_UPLOAD_SOURCE_IMAGE_BYTES) {
+    throw new PrepareUploadError("Image trop volumineuse (24 Mo maximum avant compression).");
   }
 
   try {

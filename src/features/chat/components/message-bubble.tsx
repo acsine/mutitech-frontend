@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import type { ChatMessage } from "@/features/chat/api/parse";
@@ -16,6 +17,13 @@ export function MessageBubble({
 }) {
   const t = useTranslations("Chat");
   const imageQ = useSignedFileUrl(message.kind === "image" ? message.file_id : null);
+  const [showOriginal, setShowOriginal] = useState(false);
+  const translated =
+    message.translation_applied &&
+    message.body_text_original &&
+    message.body_text_original !== message.body_text;
+  const textBody =
+    translated && showOriginal ? message.body_text_original : message.body_text;
 
   return (
     <article
@@ -28,7 +36,21 @@ export function MessageBubble({
       aria-label={mine ? t("bubbleOutgoing") : t("bubbleIncoming")}
     >
       {message.kind === "text" ? (
-        <p className="wrap-break-word whitespace-pre-wrap">{message.body_text}</p>
+        <>
+          <p className="wrap-break-word whitespace-pre-wrap">{textBody}</p>
+          {translated ? (
+            <button
+              type="button"
+              className={cn(
+                "mt-1 text-[0.6875rem] font-semibold underline underline-offset-2",
+                mine ? "text-white/90" : "text-trust",
+              )}
+              onClick={() => setShowOriginal((v) => !v)}
+            >
+              {showOriginal ? t("showTranslation") : t("showOriginal")}
+            </button>
+          ) : null}
+        </>
       ) : imageQ.data?.url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img

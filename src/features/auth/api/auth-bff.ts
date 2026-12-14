@@ -76,6 +76,7 @@ export async function bffRegister(payload: {
   city: string;
   district: string;
   captcha_token: string;
+  locale?: "fr" | "en";
 }): Promise<RegisterResponse> {
   const response = await fetch("/api/auth/register", {
     method: "POST",

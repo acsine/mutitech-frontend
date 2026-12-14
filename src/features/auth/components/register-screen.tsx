@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, useReducedMotion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -33,7 +33,10 @@ import {
   type RegisterClientValues,
   type RegisterTechnicianValues,
 } from "@/features/auth/schemas/auth";
-import { bffRegister } from "@/features/auth/api/auth-bff";
+import { bffLogin, bffRegister } from "@/features/auth/api/auth-bff";
+import { navigateAfterAuth } from "@/features/auth/lib/navigate-after-auth";
+import { resolveAfterAuth } from "@/features/auth/lib/post-auth-redirect";
+import { resolveAuthNavigationLocale } from "@/lib/i18n/app-locale";
 import { RegisterTechnicianProfessionStep } from "@/features/auth/components/register-technician-profession-step";
 import { RegisterTechnicianZoneStep } from "@/features/auth/components/register-technician-zone-step";
 import { RegisterTechnicianDocumentsStep } from "@/features/auth/components/register-technician-documents-step";
@@ -82,6 +85,7 @@ type RegisterScreenFormProps = {
 
 function RegisterScreenForm({ role, returnTo, onRoleChange }: RegisterScreenFormProps) {
   const t = useTranslations("Auth");
+  const locale = useLocale();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [banner, setBanner] = useState<string | null>(null);
@@ -168,11 +172,24 @@ function RegisterScreenForm({ role, returnTo, onRoleChange }: RegisterScreenForm
         city: cameroonCityLabel(values.city),
         district: values.district,
         captcha_token: clientEnv.NEXT_PUBLIC_AUTH_CAPTCHA_TOKEN,
+        locale: locale === "en" ? "en" : "fr",
       });
-      setPendingEmail(values.email.trim());
       setPendingPhone(values.phone);
       saveClientContactPhone(values.phone);
       setRegisterRole(role);
+      if (role === "client" && response.status === "active") {
+        const login = await bffLogin({
+          email: values.email.trim(),
+          password: values.password,
+        });
+        const path = resolveAfterAuth(login.user, returnTo, {
+          adminPasswordChanged: false,
+          adminTotpAcknowledged: false,
+        });
+        navigateAfterAuth(path, resolveAuthNavigationLocale(login.user?.locale, locale));
+        return;
+      }
+      setPendingEmail(values.email.trim());
       setOtpPurpose("verify_email");
       setOtpMeta(parseOtpMeta(response.otp));
       setBanner(SAFE_REGISTER_MESSAGE);

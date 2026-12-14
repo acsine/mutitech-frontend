@@ -22,6 +22,8 @@ import {
   type QuoteFormValues,
 } from "@/features/technician-workspace/schemas/quote.schema";
 import { useSendQuoteMutation } from "@/features/technician-workspace/hooks/use-send-quote";
+import { computeLaborCommissionSplit } from "@/lib/commission";
+import { QuotePayinFeeHint } from "@/features/client-journey/components/quote-payin-fee-hint";
 
 export function QuoteComposeScreen({ requestId }: { requestId: string }) {
   const t = useTranslations("Technician.quote");
@@ -59,6 +61,7 @@ export function QuoteComposeScreen({ requestId }: { requestId: string }) {
   const partsLines = watch("partsLines") || [];
   const partsPayload = buildQuotePartsPayload(partsLines);
   const total = labor + partsPayload.parts_xaf;
+  const split = computeLaborCommissionSplit(labor);
   const messageLen = watch("technicianMessage")?.length ?? 0;
 
   const detail = detailQ.data;
@@ -202,7 +205,22 @@ export function QuoteComposeScreen({ requestId }: { requestId: string }) {
                     parts: partsPayload.parts_xaf.toLocaleString("fr-FR"),
                   })}
                 </p>
-                <p className="mt-2 text-xs text-muted">{t("noCommissionPreview")}</p>
+                <p className="mt-2">
+                  {t("commission", {
+                    rate: split.ratePercent,
+                    amount: split.commissionXaf.toLocaleString("fr-FR"),
+                  })}
+                </p>
+                <p className="mt-1">
+                  {t("net", { amount: split.netXaf.toLocaleString("fr-FR") })}
+                </p>
+                <div className="mt-2">
+                  <QuotePayinFeeHint
+                    laborXaf={labor}
+                    worstCaseCm
+                    translationKey="clientPayinFeeHint"
+                  />
+                </div>
               </aside>
             </div>
           </div>

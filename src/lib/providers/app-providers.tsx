@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { ToastProvider } from "@/components/ui/toast";
 import { MustChangePasswordGate } from "@/features/auth/components/must-change-password-gate";
 import { SessionHydrator } from "@/features/auth/components/session-hydrator";
+import { LocalePreferenceSync } from "@/features/auth/components/locale-preference-sync";
 import { FcmBootstrap, NotificationSseBootstrap } from "@/features/notifications";
 import { NavigationLoadingOverlay } from "@/components/layout/navigation-loading-overlay";
 
@@ -29,6 +30,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <SessionHydrator />
+        <LocalePreferenceSync />
         <MustChangePasswordGate />
         <FcmBootstrap />
         <NotificationSseBootstrap />

@@ -15,6 +15,7 @@ import { bffLogin, bffOtpRequest } from "@/features/auth/api/auth-bff";
 import { loginSchema, type LoginValues } from "@/features/auth/schemas/auth";
 import { parseOtpMeta, useAuthFlowStore } from "@/features/auth/store/auth-flow";
 import { navigateAfterAuth } from "@/features/auth/lib/navigate-after-auth";
+import { resolveAuthNavigationLocale } from "@/lib/i18n/app-locale";
 import {
   resolveAfterAuth,
   sanitizeAuthReturnPath,
@@ -72,7 +73,10 @@ export function LoginScreen() {
         },
       );
       setReturnTo(null);
-      navigateAfterAuth(path, locale);
+      navigateAfterAuth(
+        path,
+        resolveAuthNavigationLocale(data.user.locale, locale),
+      );
     } catch (error) {
       const err = error as Error & { status?: number; retryAfterSeconds?: number };
       if (err.status === 503 || err.message.includes("indisponible")) {

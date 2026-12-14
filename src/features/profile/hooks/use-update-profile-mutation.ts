@@ -64,7 +64,11 @@ export function useUpdateProfileMutation() {
         useSessionStore.getState().setSession({
           accessToken,
           expiresAt,
-          user: { ...sessionUser, display_name: data.display_name },
+          user: {
+            ...sessionUser,
+            display_name: data.display_name,
+            locale: data.locale,
+          },
         });
       }
     },

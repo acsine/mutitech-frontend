@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api/client";
 import { clientEnv } from "@/lib/env";
 import { chatKeys } from "@/features/chat/api/keys";
@@ -14,9 +14,9 @@ import {
   type ChatTransportMode,
 } from "@/features/chat/lib/chat-realtime";
 import { mergeMessagesChronologically } from "@/features/chat/lib/message-order";
+import { enrichMessagesDisplay } from "@/features/chat/api/enrich-messages-display";
 
 export function useChatMessages(conversationId: string, enabled: boolean) {
-  const qc = useQueryClient();
   const [liveMessages, setLiveMessages] = useState<ChatMessage[]>([]);
   const [readEvents, setReadEvents] = useState<ChatReadEvent[]>([]);
   const [transportMode, setTransportMode] = useState<ChatTransportMode>("polling");
@@ -72,8 +72,11 @@ export function useChatMessages(conversationId: string, enabled: boolean) {
       issueWsToken,
       pollAfter,
       onMessage: (message) => {
-        setLiveMessages((prev) => mergeMessagesChronologically(prev, [message]));
-        void qc.invalidateQueries({ queryKey: chatKeys.messages(conversationId) });
+        void (async () => {
+          const [enriched] = await enrichMessagesDisplay(conversationId, [message]);
+          const next = enriched ?? message;
+          setLiveMessages((prev) => mergeMessagesChronologically(prev, [next]));
+        })();
       },
       onRead: (event) => {
         setReadEvents((prev) => [...prev, event]);
@@ -82,7 +85,7 @@ export function useChatMessages(conversationId: string, enabled: boolean) {
     });
     client.start();
     return () => client.stop();
-  }, [conversationId, enabled, issueWsToken, pollAfter, qc]);
+  }, [conversationId, enabled, issueWsToken, pollAfter]);
 
   const messages = useMemo(() => liveMessages, [liveMessages]);
 

@@ -600,6 +600,7 @@ export function DeclarationWizard() {
                 <LocationMap
                   center={mapCenter}
                   interactive
+                  className="sm:h-[min(46dvh,24rem)] lg:min-h-[20rem]"
                   onCenterChange={(lat, lng) => {
                     applyMapLocation(lat, lng);
                   }}

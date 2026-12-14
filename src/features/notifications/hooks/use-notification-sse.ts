@@ -13,6 +13,7 @@ import { useAuthReady } from "@/features/auth/hooks/use-auth-ready";
 import { useToast } from "@/components/ui/toast";
 import { notificationKeys } from "@/features/notifications/api/keys";
 import type { NotificationItem } from "@/features/notifications/api/parse";
+import { invalidateClientPaymentOnNotification } from "@/features/notifications/lib/invalidate-on-payment-sse";
 import { technicianKeys } from "@/features/technician-workspace/api/keys";
 
 const sseNotificationSchema = z.object({
@@ -105,6 +106,7 @@ export function useNotificationSse(): void {
                 const item = payload.data as NotificationItem;
                 toast.push(item.title, "info");
                 void qc.invalidateQueries({ queryKey: notificationKeys.all });
+                invalidateClientPaymentOnNotification(qc, item);
                 const type = item.notification_type;
                 if (
                   type.includes("geo.") ||
