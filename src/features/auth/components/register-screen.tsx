@@ -18,13 +18,13 @@ import { CameroonPhoneInput } from "@/components/ui/cameroon-phone-input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
+import { CityCombobox } from "@/features/geo/components/city-combobox";
 import { Stepper } from "@/components/ui/stepper";
 import { clientEnv } from "@/lib/env";
 import { SAFE_REGISTER_MESSAGE } from "@/features/auth/lib/safe-messages";
 import { buildPasswordRules } from "@/features/auth/lib/password-rules";
 import {
   cameroonCityLabel,
-  useCameroonCitiesOptions,
   useCameroonDistrictsOptions,
 } from "@/features/auth/hooks/use-cameroon-location-options";
 import {
@@ -142,8 +142,8 @@ function RegisterScreenForm({ role, returnTo, onRoleChange }: RegisterScreenForm
   const password = watch("password");
   const email = watch("email");
   const city = watch("city");
-  const cityOptions = useCameroonCitiesOptions();
-  const districtOptions = useCameroonDistrictsOptions(city);
+  const [pickedCityName, setPickedCityName] = useState("");
+  const districtOptions = useCameroonDistrictsOptions(city, pickedCityName || undefined);
   const lastStep = stepKeys.length - 1;
 
   const onSubmit = handleSubmit(async (values) => {
@@ -330,23 +330,21 @@ function RegisterScreenForm({ role, returnTo, onRoleChange }: RegisterScreenForm
               control={control}
               name="city"
               render={({ field }) => (
-                <Select
+                <CityCombobox
                   fieldSize="lg"
                   label={t("cityLabel")}
+                  placeholder={t("cityPlaceholder")}
                   value={field.value}
                   error={errors.city?.message}
-                  onChange={(e) => {
-                    field.onChange(e.target.value);
+                  onCityPicked={({ name }) => setPickedCityName(name)}
+                  onValueChange={(cityId) => {
+                    field.onChange(cityId);
+                    if (!cityId) setPickedCityName("");
                     setValue("district", "", { shouldValidate: false });
                   }}
-                >
-                  <option value="">{t("cityPlaceholder")}</option>
-                  {cityOptions.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.label}
-                    </option>
-                  ))}
-                </Select>
+                  allowNone
+                  noneLabel={t("cityPlaceholder")}
+                />
               )}
             />
             <Select
@@ -354,18 +352,15 @@ function RegisterScreenForm({ role, returnTo, onRoleChange }: RegisterScreenForm
               label={t("districtLabel")}
               value={watch("district")}
               disabled={!city || districtOptions.length === 0}
-              onChange={(e) =>
-                setValue("district", e.target.value, { shouldValidate: true })
+              placeholder={t("districtPlaceholder")}
+              allowNone
+              noneLabel={t("districtPlaceholder")}
+              options={districtOptions.map((d) => ({ value: d, label: d }))}
+              onValueChange={(district) =>
+                setValue("district", district, { shouldValidate: true })
               }
               error={errors.district?.message}
-            >
-              <option value="">{t("districtPlaceholder")}</option>
-              {districtOptions.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </Select>
+            />
           </div>
         ) : null}
 

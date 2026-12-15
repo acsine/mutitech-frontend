@@ -4,27 +4,26 @@ import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { AdminQueryState } from "./admin-query-state";
-import { useAdminSignedFileUrl } from "@/features/admin-console/hooks/use-admin-signed-url";
+import { useAdminFileContent } from "@/features/admin-console/hooks/use-admin-file-content";
 
 /** Visionneuse : URL signée fraîche, jamais conservée au-delà du montage. */
 export function SecureDocumentViewer({ fileId }: { fileId: string }) {
   const t = useTranslations("Admin.documents");
   const reducedMotion = useReducedMotion();
-  const query = useAdminSignedFileUrl(fileId);
+  const query = useAdminFileContent(fileId);
 
   const isPdf =
-    query.data?.url.toLowerCase().includes(".pdf") ||
-    query.data?.url.toLowerCase().includes("application%2Fpdf");
+    query.mime === "application/pdf" || query.mime.includes("pdf");
 
   return (
     <AdminQueryState
-      isLoading={query.isLoading}
-          isFetching={query.isFetching}
+      isLoading={query.isLoading || (query.isSuccess && !query.objectUrl)}
+      isFetching={query.isFetching}
       isError={query.isError}
       errorMessage={query.error?.message}
       onRetry={() => query.refetch()}
     >
-      {query.data ? (
+      {query.objectUrl ? (
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -37,13 +36,13 @@ export function SecureDocumentViewer({ fileId }: { fileId: string }) {
           {isPdf ? (
             <iframe
               title={t("iframeTitle")}
-              src={query.data.url}
+              src={query.objectUrl}
               className="h-80 w-full"
             />
           ) : (
             <motion.div className="relative mx-auto h-80 w-full max-w-md">
               <Image
-                src={query.data.url}
+                src={query.objectUrl}
                 alt={t("imageAlt")}
                 fill
                 unoptimized

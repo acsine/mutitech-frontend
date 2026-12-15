@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import Image from "next/image";
+import { Home } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/navigation";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
@@ -69,17 +70,21 @@ export function AuthShell({
       </aside>
 
       <div className="scrollbar-integrated flex min-h-dvh flex-col overflow-y-auto lg:h-dvh lg:max-h-dvh lg:min-h-0 lg:bg-canvas">
-        <header className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-hairline bg-canvas/90 px-4 py-3 backdrop-blur-sm pt-[max(0.5rem,env(safe-area-inset-top))] lg:justify-end lg:px-10 lg:py-4 xl:px-14">
+        <header className="sticky top-0 z-10 flex h-12 shrink-0 flex-nowrap items-center justify-between gap-2 border-b border-hairline bg-canvas/90 px-3 backdrop-blur-sm pt-[max(0.375rem,env(safe-area-inset-top))] sm:h-14 sm:gap-3 sm:px-4 lg:justify-end lg:px-10 lg:py-3 xl:px-14">
           <Link href="/accueil" className="shrink-0 lg:hidden" aria-label={t("backHome")}>
-            <Logo />
+            <Logo size="sm" variant="icon" />
           </Link>
-          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-1.5 sm:gap-2">
             <LocaleSwitcher size="compact" />
             <Link
               href="/accueil"
-              className="min-h-10 rounded-[var(--radius-md)] border border-hairline bg-surface px-3 py-2 text-[0.8125rem] font-semibold text-ink-primary hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong sm:min-h-11 sm:px-4"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-hairline bg-surface text-ink-primary hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong sm:min-h-11 sm:w-auto sm:px-4"
+              aria-label={t("backHome")}
             >
-              {t("backHome")}
+              <Home className="size-5 sm:hidden" aria-hidden />
+              <span className="hidden text-[0.8125rem] font-semibold sm:inline">
+                {t("backHome")}
+              </span>
             </Link>
           </div>
         </header>

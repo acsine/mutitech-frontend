@@ -57,7 +57,9 @@ export function useDeclarationCitiesQuery() {
     staleTime: 10 * 60_000,
     queryFn: async () => {
       try {
-        const data = await apiFetch<unknown>("/api/v1/admin/cities", { method: "GET" });
+        const data = await apiFetch<unknown>("/api/v1/admin/cities?limit=100", {
+          method: "GET",
+        });
         try {
           const parsed = parseCities(data).filter((c) => c.active !== false);
           if (parsed.length > 0) {

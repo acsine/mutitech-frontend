@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { SearchableSelect } from "@/components/ui/searchable-select";
+import { CityCombobox } from "@/features/geo/components/city-combobox";
 import { PageTransition } from "@/components/layout/page-transition";
 import { LocationMap } from "@/components/map/location-map";
 import { usePublicSpecialtiesQuery } from "@/lib/referential/use-public-specialties";
@@ -581,19 +581,14 @@ export function DeclarationWizard() {
                   >
                     {t("useGps")}
                   </Button>
-                  <SearchableSelect
+                  <CityCombobox
                     id="city"
                     className="min-w-0 flex-1"
                     label={t("cityLabel")}
                     placeholder={t("cityPlaceholder")}
-                    searchPlaceholder={t("citySearchPlaceholder")}
-                    noResultsLabel={t("cityNoResults")}
                     value={draft.cityId ?? ""}
                     disabled={citiesQ.isLoading}
-                    options={cityOptions.map((city) => ({
-                      id: city.id,
-                      label: city.name,
-                    }))}
+                    source="admin"
                     onValueChange={(cityId) => selectCity(cityId)}
                   />
                 </div>

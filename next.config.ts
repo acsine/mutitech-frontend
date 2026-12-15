@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
@@ -20,6 +21,8 @@ function buildCsp(): string {
     "https://*.tiles.maplibre.org",
     "https://fcm.googleapis.com",
     "https://*.googleapis.com",
+    "https://*.ingest.de.sentry.io",
+    "https://*.ingest.sentry.io",
     "https:",
   ].join(" ");
   return [
@@ -64,4 +67,21 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+const intlConfig = withNextIntl(nextConfig);
+
+const sentryBuildOptions = {
+  org: "thaborsolution",
+  project: "multitech-frontend",
+  silent: !process.env.CI,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  widenClientFileUpload: true,
+};
+
+/**
+ * `withSentryConfig` injecte le plugin webpack (vendor-chunks Sentry). Après un
+ * `next build`, `next dev` réutilise `.next` et exige des fichiers absents
+ * (`@sentry+core@…js`). L’init SDK reste dans instrumentation*.ts.
+ */
+export default isProd
+  ? withSentryConfig(intlConfig, sentryBuildOptions)
+  : intlConfig;

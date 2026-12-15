@@ -98,12 +98,14 @@ export function DisputesListScreen() {
           <Select
             label={t("filterStatus")}
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">{t("filterAll")}</option>
-            <option value="open">{t("statusOpen")}</option>
-            <option value="resolved">{t("statusResolved")}</option>
-          </Select>
+            allowNone
+            noneLabel={t("filterAll")}
+            options={[
+              { value: "open", label: t("statusOpen") },
+              { value: "resolved", label: t("statusResolved") },
+            ]}
+            onValueChange={setStatus}
+          />
         </Card>
 
         <AdminQueryState
@@ -173,19 +175,20 @@ export function DisputesListScreen() {
               <Select
                 label={t("paymentEffect")}
                 value={form.watch("payment_effect")}
-                onChange={(e) =>
+                options={[
+                  { value: "none", label: "none" },
+                  { value: "release", label: "release" },
+                  { value: "partial_refund", label: "partial_refund" },
+                  { value: "full_refund", label: "full_refund" },
+                ]}
+                onValueChange={(next) =>
                   form.setValue(
                     "payment_effect",
-                    e.target.value as DisputeResolveValues["payment_effect"],
+                    next as DisputeResolveValues["payment_effect"],
                     { shouldValidate: true },
                   )
                 }
-              >
-                <option value="none">none</option>
-                <option value="release">release</option>
-                <option value="partial_refund">partial_refund</option>
-                <option value="full_refund">full_refund</option>
-              </Select>
+              />
               {form.watch("payment_effect") === "partial_refund" ? (
                 <Input
                   label={t("refundAmount")}

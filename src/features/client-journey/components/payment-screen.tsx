@@ -388,14 +388,15 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
                   label={t("networkLabel")}
                   id="momo-network"
                   value={payinNetwork}
-                  onChange={(e) => {
+                  options={[
+                    { value: PAYIN_NETWORK_MTN_CM, label: t("networkMtn") },
+                    { value: PAYIN_NETWORK_ORANGE_CM, label: t("networkOrange") },
+                  ]}
+                  onValueChange={(v) => {
                     networkTouchedRef.current = true;
-                    setPayinNetwork(e.target.value as PayinNetworkCode);
+                    setPayinNetwork(v as PayinNetworkCode);
                   }}
-                >
-                  <option value={PAYIN_NETWORK_MTN_CM}>{t("networkMtn")}</option>
-                  <option value={PAYIN_NETWORK_ORANGE_CM}>{t("networkOrange")}</option>
-                </Select>
+                />
                 <CameroonPhoneInput
                   label={t("phoneLabel")}
                   id="momo-phone"

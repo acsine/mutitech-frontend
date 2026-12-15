@@ -93,27 +93,19 @@ export function AuditScreen() {
           <Select
             label={t("filterAction")}
             value={actionFilter}
-            onChange={(e) => setActionFilter(e.target.value)}
-          >
-            <option value="">{t("filterAll")}</option>
-            {actionOptions.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </Select>
+            allowNone
+            noneLabel={t("filterAll")}
+            options={actionOptions.map((a) => ({ value: a, label: a }))}
+            onValueChange={setActionFilter}
+          />
           <Select
             label={t("filterResource")}
             value={resourceFilter}
-            onChange={(e) => setResourceFilter(e.target.value)}
-          >
-            <option value="">{t("filterAll")}</option>
-            {resourceOptions.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </Select>
+            allowNone
+            noneLabel={t("filterAll")}
+            options={resourceOptions.map((r) => ({ value: r, label: r }))}
+            onValueChange={setResourceFilter}
+          />
         </Card>
 
         <AdminQueryState

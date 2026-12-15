@@ -19,4 +19,13 @@ describe("districtsForCityId", () => {
     const list = districtsForCityId("ambam");
     expect(list).toContain("Centre-ville");
   });
+
+  it("résout une ville API par libellé (uuid + nom Douala)", () => {
+    const list = districtsForCityId(
+      "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "Douala",
+    );
+    expect(list).toContain("Akwa");
+    expect(list.length).toBeGreaterThan(10);
+  });
 });

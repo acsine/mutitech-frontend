@@ -119,22 +119,26 @@ export function UsersListScreen() {
           <Select
             label={t("filterRole")}
             value={role}
-            onChange={(e) => setRole(e.target.value)}
-          >
-            <option value="">{t("filterAll")}</option>
-            <option value="client">client</option>
-            <option value="technician">technician</option>
-            <option value="admin_moderator">admin_moderator</option>
-          </Select>
+            allowNone
+            noneLabel={t("filterAll")}
+            options={[
+              { value: "client", label: "client" },
+              { value: "technician", label: "technician" },
+              { value: "admin_moderator", label: "admin_moderator" },
+            ]}
+            onValueChange={setRole}
+          />
           <Select
             label={t("filterStatus")}
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">{t("filterAll")}</option>
-            <option value="active">active</option>
-            <option value="suspended">suspended</option>
-          </Select>
+            allowNone
+            noneLabel={t("filterAll")}
+            options={[
+              { value: "active", label: "active" },
+              { value: "suspended", label: "suspended" },
+            ]}
+            onValueChange={setStatus}
+          />
           <Button type="button" className="self-end" onClick={() => setPage(1)}>
             {t("applyFilters")}
           </Button>
@@ -189,19 +193,16 @@ export function UsersListScreen() {
               <Select
                 label={t("statusLabel")}
                 value={form.watch("status")}
-                onChange={(e) =>
-                  form.setValue(
-                    "status",
-                    e.target.value as UserStatusValues["status"],
-                    {
-                      shouldValidate: true,
-                    },
-                  )
+                options={[
+                  { value: "active", label: t("statusActive") },
+                  { value: "suspended", label: t("statusSuspended") },
+                ]}
+                onValueChange={(next) =>
+                  form.setValue("status", next as UserStatusValues["status"], {
+                    shouldValidate: true,
+                  })
                 }
-              >
-                <option value="active">{t("statusActive")}</option>
-                <option value="suspended">{t("statusSuspended")}</option>
-              </Select>
+              />
               <Textarea
                 label={t("reasonLabel")}
                 value={form.watch("reason")}

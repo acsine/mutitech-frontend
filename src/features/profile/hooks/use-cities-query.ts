@@ -23,7 +23,7 @@ export function useCitiesQuery() {
     staleTime: 5 * 60_000,
     queryFn: async () => {
       try {
-        const data = await apiFetch<unknown>("/api/v1/admin/cities", {
+        const data = await apiFetch<unknown>("/api/v1/admin/cities?limit=100", {
           method: "GET",
         });
         const parsed = parseCities(data).filter((c) => c.active !== false);

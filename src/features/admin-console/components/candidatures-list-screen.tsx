@@ -13,11 +13,14 @@ import {
   useCitiesQuery,
   useSpecialtiesQuery,
 } from "@/features/admin-console/hooks/use-admin-referential";
+import type { TechStatus } from "@/features/technician-workspace/lib/status";
+import { CandidatureStatusTag } from "./candidature-status-tag";
 import { AdminLayout } from "./admin-layout";
 import { AdminQueryState } from "./admin-query-state";
 
 export function CandidaturesListScreen() {
   const t = useTranslations("Admin.candidatures");
+  const tStatus = useTranslations("Admin.candidatures.statusLabels");
   const [status, setStatus] = useState("");
   const [cityId, setCityId] = useState("");
   const [specialtyId, setSpecialtyId] = useState("");
@@ -42,7 +45,13 @@ export function CandidaturesListScreen() {
       accessor: (r) => r.display_name,
       sortable: true,
     },
-    { id: "status", header: t("colStatus"), accessor: (r) => r.status, sortable: true },
+    {
+      id: "status",
+      header: t("colStatus"),
+      accessor: (r) => tStatus(r.status as TechStatus, { default: r.status }),
+      sortable: true,
+      cell: (r) => <CandidatureStatusTag status={r.status} />,
+    },
     {
       id: "submitted",
       header: t("colSubmitted"),
@@ -84,39 +93,39 @@ export function CandidaturesListScreen() {
           <Select
             label={t("filterStatus")}
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">{t("filterAll")}</option>
-            <option value="draft">{t("statusDraft")}</option>
-            <option value="pending">{t("statusPending")}</option>
-            <option value="validated">{t("statusValidated")}</option>
-            <option value="refused">{t("statusRefused")}</option>
-            <option value="suspended">{t("statusSuspended")}</option>
-          </Select>
+            allowNone
+            noneLabel={t("filterAll")}
+            options={[
+              { value: "draft", label: t("statusDraft") },
+              { value: "pending", label: t("statusPending") },
+              { value: "validated", label: t("statusValidated") },
+              { value: "refused", label: t("statusRefused") },
+              { value: "suspended", label: t("statusSuspended") },
+            ]}
+            onValueChange={setStatus}
+          />
           <Select
             label={t("filterCity")}
             value={cityId}
-            onChange={(e) => setCityId(e.target.value)}
-          >
-            <option value="">{t("filterAll")}</option>
-            {(cities.data ?? []).map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </Select>
+            allowNone
+            noneLabel={t("filterAll")}
+            options={(cities.data ?? []).map((c) => ({
+              value: c.id,
+              label: c.name,
+            }))}
+            onValueChange={setCityId}
+          />
           <Select
             label={t("filterSpecialty")}
             value={specialtyId}
-            onChange={(e) => setSpecialtyId(e.target.value)}
-          >
-            <option value="">{t("filterAll")}</option>
-            {(specialties.data ?? []).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </Select>
+            allowNone
+            noneLabel={t("filterAll")}
+            options={(specialties.data ?? []).map((s) => ({
+              value: s.id,
+              label: s.label,
+            }))}
+            onValueChange={setSpecialtyId}
+          />
         </Card>
 
         <AdminQueryState

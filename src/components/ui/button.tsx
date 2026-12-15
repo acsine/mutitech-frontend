@@ -2,7 +2,13 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { Loader2 } from "lucide-react";
-import { useCallback, useState, type ButtonHTMLAttributes, type MouseEvent } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useState,
+  type ButtonHTMLAttributes,
+  type MouseEvent,
+} from "react";
 import { cn } from "@/lib/cn";
 
 const buttonVariants = cva(
@@ -51,18 +57,21 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
   };
 
 /** Bouton principal du design system MULTI-TECH. */
-export function Button({
-  className,
-  variant,
-  fullWidth,
-  size,
-  loading: loadingProp,
-  disabled,
-  children,
-  onClick,
-  type = "button",
-  ...props
-}: ButtonProps) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    className,
+    variant,
+    fullWidth,
+    size,
+    loading: loadingProp,
+    disabled,
+    children,
+    onClick,
+    type = "button",
+    ...props
+  },
+  ref,
+) {
   const [internalLoading, setInternalLoading] = useState(false);
   const busy = Boolean(loadingProp) || internalLoading;
 
@@ -82,6 +91,7 @@ export function Button({
 
   return (
     <button
+      ref={ref}
       type={type}
       className={cn(buttonVariants({ variant, fullWidth, size }), className)}
       disabled={disabled ?? busy}
@@ -93,4 +103,4 @@ export function Button({
       {children}
     </button>
   );
-}
+});

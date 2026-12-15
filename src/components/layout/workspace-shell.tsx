@@ -148,25 +148,27 @@ export function WorkspaceShell({
         </aside>
 
         <div className="scrollbar-subtle flex min-h-dvh flex-col lg:min-h-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain">
-          <div className="sticky top-0 z-30 shrink-0 border-b border-hairline bg-surface/95 px-4 py-2 backdrop-blur-md sm:px-6 sm:py-3 pt-[max(0.5rem,env(safe-area-inset-top))]">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+          <div className="sticky top-0 z-30 shrink-0 border-b border-hairline bg-surface/95 px-3 py-1.5 backdrop-blur-md sm:px-6 sm:py-2.5 pt-[max(0.375rem,env(safe-area-inset-top))]">
+            <div className="flex h-12 min-h-0 flex-nowrap items-center gap-2 sm:h-14 sm:gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden sm:gap-2.5">
                 {menuButton}
                 {showTopBar ? (
-                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <>
                     <Link
                       href={brandHref}
-                      className="shrink-0 rounded-[var(--radius-md)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong lg:hidden"
+                      className="hidden shrink-0 rounded-[var(--radius-md)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong min-[420px]:inline-flex lg:hidden"
                       aria-label="MULTI-TECH"
                     >
                       <Logo size="sm" variant="icon" />
                     </Link>
-                    <div className="min-w-0 flex-1 truncate">{topBarLeading}</div>
-                  </div>
+                    {topBarLeading ? (
+                      <div className="min-w-0 flex-1 truncate">{topBarLeading}</div>
+                    ) : null}
+                  </>
                 ) : null}
               </div>
               {topBar ? (
-                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-3">
+                <div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:gap-2">
                   {topBar}
                 </div>
               ) : null}

@@ -8,7 +8,13 @@
     "localeFr": "FR",
     "localeEn": "EN",
     "localeFrLabel": "Français",
-    "localeEnLabel": "Anglais"
+    "localeEnLabel": "Anglais",
+    "combobox": {
+      "searchPlaceholder": "Rechercher…",
+      "noResults": "Aucun résultat.",
+      "minCharsHint": "Saisissez au moins {count} caractères pour affiner la recherche.",
+      "loading": "Chargement…"
+    }
   },
   "Map": {
     "basemapGroupAria": "Type de carte",
@@ -135,6 +141,9 @@
     "termsConsent": "J'accepte les conditions générales d'utilisation.",
     "privacyConsent": "J'accepte la politique de confidentialité.",
     "verifyTitle": "Vérification e-mail",
+    "verifyOtpInProgress": "Vérification du code…",
+    "verifyAccountSetup": "Finalisation de votre compte…",
+    "verifyAccountSetupHint": "Envoi de votre photo et de vos pièces d’identité. Cela peut prendre quelques secondes.",
     "verifySent": "Saisissez le code envoyé à",
     "modifyEmail": "Modifier",
     "otpIncorrect": "Code incorrect.",
@@ -310,7 +319,12 @@
       "menuLabel": "Menu principal",
       "workspaceTitle": "Espace technicien",
       "roleLabel": "Technicien",
-      "desktopAria": "Navigation espace technicien"
+      "desktopAria": "Navigation espace technicien",
+      "applicationStatus": "Statut dossier",
+      "application": "Candidature"
+    },
+    "workspaceGate": {
+      "redirecting": "Redirection vers le statut de votre dossier…"
     },
     "dashboard": {
       "eyebrow": "Espace technicien MULTI-TECH",
@@ -1160,6 +1174,13 @@
       "statusValidated": "Validés",
       "statusRefused": "Refusés",
       "statusSuspended": "Suspendus",
+      "statusLabels": {
+        "draft": "Brouillon",
+        "pending": "En attente",
+        "validated": "Validé",
+        "refused": "Refusé",
+        "suspended": "Suspendu"
+      },
       "colName": "Nom",
       "colStatus": "Statut",
       "colSubmitted": "Soumis le",

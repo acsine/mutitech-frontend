@@ -37,4 +37,5 @@ export const adminKeys = {
   setting: (key: string) => [...adminKeys.all, "setting", key] as const,
   settingsCatalog: () => [...adminKeys.all, "settings-catalog"] as const,
   signedUrl: (fileId: string) => [...adminKeys.all, "signed-url", fileId] as const,
+  fileContent: (fileId: string) => [...adminKeys.all, "file-content", fileId] as const,
 };

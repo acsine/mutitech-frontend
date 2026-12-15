@@ -14,7 +14,7 @@ import { Card } from "@/components/ui/card";
 import { Header } from "@/components/ui/header";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select } from "@/components/ui/select";
+import { CityCombobox } from "@/features/geo/components/city-combobox";
 import { Stepper } from "@/components/ui/stepper";
 import { MapPanel } from "./map-panel";
 import { ServiceZoneFields } from "./service-zone-fields";
@@ -257,23 +257,17 @@ export function CandidatureWizard() {
             {...identityForm.register("displayName")}
           />
           <Textarea label={t("bio")} {...identityForm.register("bio")} />
-          <Select
+          <CityCombobox
             label={t("city")}
+            placeholder={t("cityPlaceholder")}
             value={identityForm.watch("cityId")}
-            onChange={(e) =>
-              identityForm.setValue("cityId", e.target.value, {
-                shouldValidate: true,
-              })
+            onValueChange={(cityId) =>
+              identityForm.setValue("cityId", cityId, { shouldValidate: true })
             }
             error={identityForm.formState.errors.cityId?.message}
-          >
-            <option value="">{t("cityPlaceholder")}</option>
-            {(citiesQ.data ?? []).map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </Select>
+            allowNone
+            noneLabel={t("cityPlaceholder")}
+          />
           <div>
             <label className="text-[13px] font-semibold">{t("photo")}</label>
             <input

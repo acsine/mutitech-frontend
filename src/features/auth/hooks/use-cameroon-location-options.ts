@@ -20,12 +20,15 @@ export function useCameroonCitiesOptions(): CameroonCityOption[] {
   );
 }
 
-/** Quartiers dépendants de la ville sélectionnée. */
-export function useCameroonDistrictsOptions(cityId: string | undefined): readonly string[] {
+/** Quartiers dépendants de la ville sélectionnée (slug national ou id API + libellé). */
+export function useCameroonDistrictsOptions(
+  cityId: string | undefined,
+  cityNameHint?: string,
+): readonly string[] {
   return useMemo(() => {
     if (!cityId) return [];
-    return districtsForCityId(cityId);
-  }, [cityId]);
+    return districtsForCityId(cityId, cityNameHint);
+  }, [cityId, cityNameHint]);
 }
 
 export function cameroonCityLabel(cityId: string): string {

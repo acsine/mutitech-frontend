@@ -29,7 +29,7 @@ export function useCitiesQuery() {
   return useQuery({
     queryKey: adminKeys.cities(),
     queryFn: async () => {
-      const data = await apiFetch<unknown>("/api/v1/admin/cities");
+      const data = await apiFetch<unknown>("/api/v1/admin/cities?limit=100");
       return list(citySchema).parse(data);
     },
   });

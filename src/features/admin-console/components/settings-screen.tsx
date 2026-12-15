@@ -203,15 +203,14 @@ export function SettingsScreen() {
                 <Select
                   label={t("pickCity")}
                   value={cityId}
-                  onChange={(e) => setCityId(e.target.value)}
-                >
-                  <option value="">{t("pickCity")}</option>
-                  {(cities.data ?? []).map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </Select>
+                  allowNone
+                  noneLabel={t("pickCity")}
+                  options={(cities.data ?? []).map((c) => ({
+                    value: c.id,
+                    label: c.name,
+                  }))}
+                  onValueChange={setCityId}
+                />
               </AdminQueryState>
               {canEdit ? (
                 <CityDistrictEditor
@@ -298,11 +297,12 @@ export function SettingsScreen() {
               label={t("attributionRule")}
               value={attributionRule}
               disabled={!canEdit}
-              onChange={(e) => setAttributionRule(e.target.value)}
-            >
-              <option value="first_accept">{t("attrFirstAccept")}</option>
-              <option value="client_choice">{t("attrClientChoice")}</option>
-            </Select>
+              options={[
+                { value: "first_accept", label: t("attrFirstAccept") },
+                { value: "client_choice", label: t("attrClientChoice") },
+              ]}
+              onValueChange={setAttributionRule}
+            />
             <Input
               label={t("disputeWindowHours")}
               value={disputeHours}

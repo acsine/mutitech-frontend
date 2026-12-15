@@ -4,6 +4,7 @@ import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query
 import { useTranslations } from "next-intl";
 import { LocateFixed } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { ClientQueryState } from "@/features/client-journey/components/client-query-state";
 import { TechnicianDirectoryListItem } from "@/features/client-journey/components/technician-directory-list-item";
@@ -72,19 +73,14 @@ export function TechnicianDirectorySidebar({
         hint={showSearchHint ? t("searchMinHint") : undefined}
         aria-busy={searchPending || directory.isFetching}
       />
-      <select
-        className="h-field w-full rounded-button border border-hairline bg-surface px-3 text-sm"
+      <Select
+        label={t("filterSpecialty")}
         value={specialtyId ?? ""}
-        onChange={(e) => onSpecialtyChange(e.target.value || undefined)}
-        aria-label={t("filterSpecialty")}
-      >
-        <option value="">{t("allSpecialties")}</option>
-        {PILOT_SPECIALTIES.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.label}
-          </option>
-        ))}
-      </select>
+        allowNone
+        noneLabel={t("allSpecialties")}
+        options={PILOT_SPECIALTIES.map((s) => ({ value: s.id, label: s.label }))}
+        onValueChange={(v) => onSpecialtyChange(v || undefined)}
+      />
       <Button
         type="button"
         variant="secondary"

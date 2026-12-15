@@ -17,6 +17,12 @@ import type { SidebarItem } from "@/components/ui/sidebar-nav";
 import { NotificationBellLink } from "@/features/notifications";
 import { AuthFlashToaster } from "@/features/auth/components/auth-flash-toaster";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import { TechnicianWorkspaceGate } from "@/features/technician-workspace/components/technician-workspace-gate";
+import { useTechnicianProfileQuery } from "@/features/technician-workspace/hooks/use-technician-profile";
+import {
+  canEditCandidature,
+  hasOperationalTechnicianAccess,
+} from "@/features/technician-workspace/lib/status";
 
 function WorkspaceUserChip({ roleLabel }: { roleLabel: string }) {
   const user = useSessionStore((s) => s.user);
@@ -42,8 +48,10 @@ function WorkspaceUserChip({ roleLabel }: { roleLabel: string }) {
 
 export function TechnicianShell({ children }: { children: ReactNode }) {
   const t = useTranslations("Technician.nav");
+  const profileQ = useTechnicianProfileQuery();
+  const operational = hasOperationalTechnicianAccess(profileQ.data?.status ?? "");
 
-  const sidebarItems: SidebarItem[] = [
+  const operationalNav: SidebarItem[] = [
     { href: "/technicien", label: t("dashboard"), icon: LayoutDashboard, exact: true },
     { href: "/technicien/demandes-proches", label: t("nearby"), icon: MapPinned },
     { href: "/technicien/missions", label: t("missions"), icon: Briefcase },
@@ -52,13 +60,38 @@ export function TechnicianShell({ children }: { children: ReactNode }) {
     { href: "/technicien/profil-public", label: t("publicProfile"), icon: UserCircle },
   ];
 
-  const mobileNav = [
-    { href: "/technicien", label: t("dashboard"), icon: LayoutDashboard },
-    { href: "/technicien/demandes-proches", label: t("nearby"), icon: MapPinned },
-    { href: "/technicien/missions", label: t("missions"), icon: Briefcase },
-    { href: "/technicien/portefeuille", label: t("wallet"), icon: Wallet },
-    { href: "/technicien/profil-public", label: t("publicProfile"), icon: UserCircle },
+  const limitedNav: SidebarItem[] = [
+    {
+      href: "/technicien/statut",
+      label: t("applicationStatus"),
+      icon: LayoutDashboard,
+      exact: true,
+    },
+    ...(profileQ.data && canEditCandidature(profileQ.data.status)
+      ? [
+          {
+            href: "/technicien/candidature",
+            label: t("application"),
+            icon: ClipboardList,
+          } satisfies SidebarItem,
+        ]
+      : []),
   ];
+
+  const sidebarItems = operational ? operationalNav : limitedNav;
+  const mobileNav = operational
+    ? [
+        { href: "/technicien", label: t("dashboard"), icon: LayoutDashboard },
+        { href: "/technicien/demandes-proches", label: t("nearby"), icon: MapPinned },
+        { href: "/technicien/missions", label: t("missions"), icon: Briefcase },
+        { href: "/technicien/portefeuille", label: t("wallet"), icon: Wallet },
+        { href: "/technicien/profil-public", label: t("publicProfile"), icon: UserCircle },
+      ]
+    : limitedNav.map((item) => ({
+        href: item.href,
+        label: item.label,
+        icon: item.icon,
+      }));
 
   return (
     <WorkspaceShell
@@ -86,7 +119,7 @@ export function TechnicianShell({ children }: { children: ReactNode }) {
       }
     >
       <AuthFlashToaster />
-      {children}
+      <TechnicianWorkspaceGate>{children}</TechnicianWorkspaceGate>
     </WorkspaceShell>
   );
 }

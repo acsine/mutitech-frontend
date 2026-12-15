@@ -132,15 +132,16 @@ export function AdminsScreen() {
             <Select
               label={t("role")}
               value={form.watch("role")}
-              onChange={(e) =>
-                form.setValue("role", e.target.value as CreateAdminValues["role"], {
+              options={[
+                { value: "admin_moderator", label: t("roleModerator") },
+                { value: "admin_principal", label: t("rolePrincipal") },
+              ]}
+              onValueChange={(next) =>
+                form.setValue("role", next as CreateAdminValues["role"], {
                   shouldValidate: true,
                 })
               }
-            >
-              <option value="admin_moderator">{t("roleModerator")}</option>
-              <option value="admin_principal">{t("rolePrincipal")}</option>
-            </Select>
+            />
             <Button type="submit" loading={mutation.isPending} disabled={mutation.isPending}>
               {t("submit")}
             </Button>

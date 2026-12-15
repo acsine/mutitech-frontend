@@ -1,3 +1,5 @@
+import { CAMEROON_CITIES } from "@/lib/referential/cameroon-cities";
+
 /**
  * Quartiers par ville (repli client) — clés alignées sur `CAMEROON_CITIES.id`.
  * Villes sans liste détaillée : quartiers génériques pour ne pas bloquer l’inscription.
@@ -156,9 +158,56 @@ const GENERIC_DISTRICTS = [
   "Autre quartier",
 ] as const;
 
+export function normalizeCityName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s*\([^)]*\)\s*/g, " ")
+    .trim();
+}
+
+/**
+ * Ramène un identifiant API (UUID) ou un libellé vers le slug du référentiel national.
+ */
+export function resolveCameroonCitySlug(
+  cityIdOrName: string,
+  cityNameHint?: string,
+): string {
+  const id = cityIdOrName.trim();
+  if (id && KNOWN_DISTRICTS[id]) {
+    return id;
+  }
+  const bySlug = CAMEROON_CITIES.find((c) => c.id === id);
+  if (bySlug) {
+    return bySlug.id;
+  }
+
+  const hints = [cityNameHint, id].filter((v): v is string => Boolean(v?.trim()));
+  for (const raw of hints) {
+    const norm = normalizeCityName(raw);
+    const exact = CAMEROON_CITIES.find((c) => normalizeCityName(c.name) === norm);
+    if (exact) {
+      return exact.id;
+    }
+    const partial = CAMEROON_CITIES.find((c) => {
+      const cityNorm = normalizeCityName(c.name);
+      return norm.includes(cityNorm) || cityNorm.includes(norm);
+    });
+    if (partial) {
+      return partial.id;
+    }
+  }
+  return id;
+}
+
 /** Quartiers affichables pour une ville du référentiel national. */
-export function districtsForCityId(cityId: string): readonly string[] {
-  const known = KNOWN_DISTRICTS[cityId];
+export function districtsForCityId(
+  cityId: string,
+  cityNameHint?: string,
+): readonly string[] {
+  const slug = resolveCameroonCitySlug(cityId, cityNameHint);
+  const known = KNOWN_DISTRICTS[slug];
   if (known && known.length > 0) {
     return [...known].sort((a, b) => a.localeCompare(b, "fr"));
   }

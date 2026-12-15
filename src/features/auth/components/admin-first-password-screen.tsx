@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -46,10 +46,11 @@ export function AdminFirstPasswordScreen() {
 
   const newPassword = watch("new_password");
 
-  if (!user) {
-    router.replace("/connexion");
-    return null;
-  }
+  useEffect(() => {
+    if (!user) router.replace("/connexion");
+  }, [user, router]);
+
+  if (!user) return null;
 
   const onSubmit = handleSubmit(async (values) => {
     setError(null);

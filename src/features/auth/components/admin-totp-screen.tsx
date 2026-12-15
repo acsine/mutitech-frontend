@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { authenticator } from "otplib";
 import { QRCodeSVG } from "qrcode.react";
@@ -53,10 +53,11 @@ export function AdminTotpScreen() {
     defaultValues: { code: "" },
   });
 
-  if (!user) {
-    router.replace("/connexion");
-    return null;
-  }
+  useEffect(() => {
+    if (!user) router.replace("/connexion");
+  }, [user, router]);
+
+  if (!user) return null;
 
   const verifyLocal = () => {
     if (!activeSecret) {

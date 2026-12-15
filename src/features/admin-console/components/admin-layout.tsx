@@ -26,12 +26,19 @@ import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 function AdminUserChip() {
   const user = useSessionStore((s) => s.user);
   if (!user) return null;
+  const initial = (user.display_name ?? user.email ?? "A").slice(0, 1).toUpperCase();
   return (
-    <div className="flex items-center gap-2 rounded-full border border-hairline bg-surface px-3 py-1.5 text-sm">
-      <span className="flex size-8 items-center justify-center rounded-full bg-trust-soft font-semibold text-trust">
-        {(user.display_name ?? user.email ?? "A").slice(0, 1).toUpperCase()}
+    <div
+      className="flex items-center gap-2 rounded-full border border-hairline bg-surface py-1 pl-1 pr-2 text-sm sm:px-3 sm:py-1.5"
+      title={user.display_name ?? user.email ?? undefined}
+    >
+      <span
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-trust-soft text-sm font-semibold text-trust"
+        aria-hidden
+      >
+        {initial}
       </span>
-      <div className="min-w-0 text-left">
+      <div className="hidden min-w-0 text-left sm:block">
         <p className="truncate font-semibold text-ink-primary">
           {user.display_name ?? user.email}
         </p>
@@ -75,9 +82,11 @@ function AdminShellContent({ children }: { children: ReactNode }) {
       }
       topBar={
         <>
-          <LocaleSwitcher />
+          <LocaleSwitcher size="compact" />
           <NotificationBellLink />
-          <AdminUserChip />
+          <div className="hidden sm:flex">
+            <AdminUserChip />
+          </div>
         </>
       }
     >

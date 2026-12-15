@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Home, List, Users, Wrench } from "lucide-react";
+import { Home, List, LogIn, Users, Wrench } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { AppShell } from "@/components/layout/app-shell";
 import { ClientDesktopNav } from "@/features/client-journey/components/client-desktop-nav";
@@ -78,9 +78,13 @@ export function ClientShell({
               <ButtonLink
                 href="/connexion"
                 variant="ghost"
-                className="min-h-10 px-2 text-xs font-semibold"
+                className="size-10 shrink-0 p-0 sm:min-h-10 sm:w-auto sm:px-3"
+                aria-label={tAuth("ctaLogin")}
               >
-                {tAuth("ctaLogin")}
+                <LogIn className="size-5 sm:hidden" aria-hidden />
+                <span className="hidden text-xs font-semibold sm:inline">
+                  {tAuth("ctaLogin")}
+                </span>
               </ButtonLink>
             ) : null}
             <LocaleSwitcher size="compact" />

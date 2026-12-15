@@ -12,6 +12,7 @@ import { useAdminRequestsQuery } from "@/features/admin-console/hooks/use-admin-
 import { useSpecialtiesQuery } from "@/features/admin-console/hooks/use-admin-referential";
 import { isAdminRole } from "@/features/auth/lib/roles";
 import { useSessionStore } from "@/features/auth/store/session";
+import { ServiceRequestStatusTag } from "./service-request-status-tag";
 import { AdminLayout } from "./admin-layout";
 import { AdminQueryState } from "./admin-query-state";
 
@@ -69,6 +70,7 @@ export function ServiceRequestsListScreen() {
       header: t("colStatus"),
       accessor: (r) => statusLabel(r.status, t),
       sortable: true,
+      cell: (r) => <ServiceRequestStatusTag status={r.status} />,
     },
     {
       id: "urgency",
@@ -129,15 +131,17 @@ export function ServiceRequestsListScreen() {
           <Select
             label={t("filterStatus")}
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">{t("filterAll")}</option>
-            <option value="open">{t("statusOpen")}</option>
-            <option value="matching">{t("statusMatching")}</option>
-            <option value="quote_sent">{t("statusQuoteSent")}</option>
-            <option value="cancelled">{t("statusCancelled")}</option>
-            <option value="expired">{t("statusExpired")}</option>
-          </Select>
+            allowNone
+            noneLabel={t("filterAll")}
+            options={[
+              { value: "open", label: t("statusOpen") },
+              { value: "matching", label: t("statusMatching") },
+              { value: "quote_sent", label: t("statusQuoteSent") },
+              { value: "cancelled", label: t("statusCancelled") },
+              { value: "expired", label: t("statusExpired") },
+            ]}
+            onValueChange={setStatus}
+          />
         </Card>
 
         <AdminQueryState

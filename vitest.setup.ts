@@ -9,3 +9,7 @@ vi.stubGlobal(
     disconnect: vi.fn(),
   })),
 );
+
+if (!Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = vi.fn();
+}

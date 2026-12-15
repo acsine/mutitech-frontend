@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { BlockingOverlay } from "@/components/ui/blocking-overlay";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { OtpInput } from "@/components/ui/otp-input";
@@ -37,7 +38,8 @@ export function VerifyEmailScreen() {
   const [error, setError] = useState<string | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
   const [attempts, setAttempts] = useState(meta?.maxAttempts ?? 3);
-  const [submitting, setSubmitting] = useState(false);
+  const [submitPhase, setSubmitPhase] = useState<"idle" | "otp" | "account">("idle");
+  const submitting = submitPhase !== "idle";
   const [resendPending, setResendPending] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
 
@@ -58,7 +60,7 @@ export function VerifyEmailScreen() {
       setError(t("otpAttemptsExhausted"));
       return;
     }
-    setSubmitting(true);
+    setSubmitPhase("otp");
     setError(null);
     try {
       const data = await bffOtpVerify({ email, purpose, code: value });
@@ -74,6 +76,7 @@ export function VerifyEmailScreen() {
           data.user.role === "technician" || flow.registerRole === "technician";
         let redirectOverride: string | null = null;
         if (isTechnicianRegistration) {
+          setSubmitPhase("account");
           try {
             const citiesRaw = await apiFetch<unknown>("/api/v1/referential/cities");
             const cities = parseReferentialCities(citiesRaw);
@@ -109,12 +112,12 @@ export function VerifyEmailScreen() {
         );
         return;
       }
+      setSubmitPhase("idle");
     } catch (err) {
+      setSubmitPhase("idle");
       setAttempts((a) => Math.max(0, a - 1));
       setError((err as Error).message || t("otpIncorrect"));
       setShakeKey((k) => k + 1);
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -141,12 +144,22 @@ export function VerifyEmailScreen() {
 
   if (!email) return null;
 
+  const overlayLabel =
+    submitPhase === "account" ? t("verifyAccountSetup") : t("verifyOtpInProgress");
+  const overlayDescription =
+    submitPhase === "account" ? t("verifyAccountSetupHint") : undefined;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       className="w-full space-y-3 lg:space-y-4"
     >
+      <BlockingOverlay
+        open={submitting}
+        label={overlayLabel}
+        description={overlayDescription}
+      />
       <Card className="w-full">
         <h1 className="text-center text-2xl font-bold">{t("verifyTitle")}</h1>
         <p className="mt-2 text-center text-sm text-muted">

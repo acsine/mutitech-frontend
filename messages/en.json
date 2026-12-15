@@ -8,7 +8,13 @@
     "localeFr": "FR",
     "localeEn": "EN",
     "localeFrLabel": "French",
-    "localeEnLabel": "English"
+    "localeEnLabel": "English",
+    "combobox": {
+      "searchPlaceholder": "Search…",
+      "noResults": "No results.",
+      "minCharsHint": "Type at least {count} characters to refine search.",
+      "loading": "Loading…"
+    }
   },
   "Map": {
     "basemapGroupAria": "Map type",
@@ -135,6 +141,9 @@
     "termsConsent": "I accept the terms of service.",
     "privacyConsent": "I accept the privacy policy.",
     "verifyTitle": "Email verification",
+    "verifyOtpInProgress": "Verifying your code…",
+    "verifyAccountSetup": "Setting up your account…",
+    "verifyAccountSetupHint": "Uploading your photo and ID documents. This may take a few seconds.",
     "verifySent": "Enter the code sent to",
     "modifyEmail": "Edit",
     "otpIncorrect": "Incorrect code.",
@@ -310,7 +319,12 @@
       "menuLabel": "Main menu",
       "workspaceTitle": "Technician workspace",
       "roleLabel": "Technician",
-      "desktopAria": "Technician navigation"
+      "desktopAria": "Technician navigation",
+      "applicationStatus": "Application status",
+      "application": "Application"
+    },
+    "workspaceGate": {
+      "redirecting": "Redirecting to your application status…"
     },
     "dashboard": {
       "eyebrow": "MULTI-TECH technician workspace",
@@ -1162,6 +1176,13 @@
       "statusValidated": "Validated",
       "statusRefused": "Refused",
       "statusSuspended": "Suspended",
+      "statusLabels": {
+        "draft": "Draft",
+        "pending": "Pending",
+        "validated": "Validated",
+        "refused": "Refused",
+        "suspended": "Suspended"
+      },
       "colName": "Name",
       "colStatus": "Status",
       "colSubmitted": "Submitted",

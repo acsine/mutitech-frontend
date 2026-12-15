@@ -182,16 +182,18 @@ export function EditProfileForm({
               id="city"
               label={t("cityLabel")}
               error={errors.city?.message}
-              {...register("city")}
-              defaultValue={defaultValues.city}
-            >
-              <option value="">{t("cityPlaceholder")}</option>
-              {cityOptions.map((city) => (
-                <option key={city.id} value={city.name}>
-                  {city.name}
-                </option>
-              ))}
-            </Select>
+              placeholder={t("cityPlaceholder")}
+              allowNone
+              noneLabel={t("cityPlaceholder")}
+              value={watch("city")}
+              options={cityOptions.map((city) => ({
+                value: city.name,
+                label: city.name,
+              }))}
+              onValueChange={(cityName) =>
+                setValue("city", cityName, { shouldValidate: true })
+              }
+            />
           ) : (
             <Input
               id="city"

@@ -46,7 +46,7 @@ export function LocaleSwitcher({
             className={cn(
               "inline-flex items-center justify-center rounded-[var(--radius-sm)]",
               size === "compact"
-                ? "min-h-10 min-w-10 px-1.5 text-[1.125rem] leading-none"
+                ? "min-h-9 min-w-9 px-1 text-base leading-none sm:min-h-10 sm:min-w-10 sm:text-[1.125rem]"
                 : "min-h-11 min-w-11 px-2 text-xl leading-none sm:min-w-12",
               active
                 ? "bg-brand-strong ring-2 ring-brand-strong ring-offset-1 ring-offset-surface"

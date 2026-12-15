@@ -30,14 +30,15 @@ export function AdminWithdrawalsScreen() {
         <Select
           label={t("filterStatus")}
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="pending_approval">{t("statusPending")}</option>
-          <option value="processing">{t("statusProcessing")}</option>
-          <option value="completed">{t("statusCompleted")}</option>
-          <option value="failed">{t("statusFailed")}</option>
-          <option value="rejected">{t("statusRejected")}</option>
-        </Select>
+          options={[
+            { value: "pending_approval", label: t("statusPending") },
+            { value: "processing", label: t("statusProcessing") },
+            { value: "completed", label: t("statusCompleted") },
+            { value: "failed", label: t("statusFailed") },
+            { value: "rejected", label: t("statusRejected") },
+          ]}
+          onValueChange={setStatus}
+        />
 
         <AdminQueryState
           isLoading={listQ.isLoading}

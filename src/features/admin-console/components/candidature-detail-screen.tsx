@@ -21,6 +21,7 @@ import {
 } from "@/features/admin-console/hooks/use-admin-candidatures";
 import { AdminLayout } from "./admin-layout";
 import { AdminQueryState } from "./admin-query-state";
+import { CandidatureStatusTag } from "./candidature-status-tag";
 import { SecureDocumentViewer } from "./secure-document-viewer";
 
 export function CandidatureDetailScreen({ userId }: { userId: string }) {
@@ -94,9 +95,9 @@ export function CandidatureDetailScreen({ userId }: { userId: string }) {
           >
             <header>
               <h1 className="text-xl font-bold">{data.display_name}</h1>
-              <Tag tone="neutral" className="mt-2">
-                {data.status}
-              </Tag>
+              <div className="mt-2">
+                <CandidatureStatusTag status={data.status} />
+              </div>
             </header>
 
             <Card className="space-y-2 p-4 text-sm">
@@ -224,20 +225,21 @@ export function CandidatureDetailScreen({ userId }: { userId: string }) {
                 <Select
                   label={t("decisionLabel")}
                   value={form.watch("decision")}
-                  onChange={(e) =>
+                  options={[
+                    { value: "validate", label: t("decisionValidate") },
+                    { value: "refuse", label: t("decisionRefuse") },
+                    { value: "hold", label: t("decisionHold") },
+                    { value: "suspend", label: t("decisionSuspend") },
+                    { value: "reactivate", label: t("decisionReactivate") },
+                  ]}
+                  onValueChange={(next) =>
                     form.setValue(
                       "decision",
-                      e.target.value as CandidatureDecisionValues["decision"],
+                      next as CandidatureDecisionValues["decision"],
                       { shouldValidate: true },
                     )
                   }
-                >
-                  <option value="validate">{t("decisionValidate")}</option>
-                  <option value="refuse">{t("decisionRefuse")}</option>
-                  <option value="hold">{t("decisionHold")}</option>
-                  <option value="suspend">{t("decisionSuspend")}</option>
-                  <option value="reactivate">{t("decisionReactivate")}</option>
-                </Select>
+                />
                 <Textarea
                   label={t("reasonLabel")}
                   value={form.watch("reason")}

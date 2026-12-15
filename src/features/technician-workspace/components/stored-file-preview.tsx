@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useSignedFileUrl } from "@/features/chat/hooks/use-signed-file-url";
+import { useFileContent } from "@/features/chat/hooks/use-file-content";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Aperçu d’un fichier déjà uploadé (GET signed-url). */
@@ -14,12 +14,12 @@ export function StoredFilePreview({
   label?: string;
 }) {
   const t = useTranslations("Technician.candidature");
-  const signed = useSignedFileUrl(fileId);
+  const content = useFileContent(fileId);
 
-  if (signed.isLoading) {
+  if (content.isLoading) {
     return <Skeleton className="h-32 w-full rounded-[var(--radius-md)]" />;
   }
-  if (signed.isError || !signed.data?.url) {
+  if (content.isError || !content.objectUrl) {
     return (
       <p className="text-sm text-muted" role="alert">
         {t("filePreviewError")}
@@ -27,10 +27,8 @@ export function StoredFilePreview({
     );
   }
 
-  const url = signed.data.url;
-  const lower = url.toLowerCase();
-  const isPdf =
-    lower.includes(".pdf") || lower.includes("application%2Fpdf") || lower.includes("pdf");
+  const url = content.objectUrl;
+  const isPdf = content.mime === "application/pdf" || content.mime.includes("pdf");
 
   return (
     <div className="space-y-1">

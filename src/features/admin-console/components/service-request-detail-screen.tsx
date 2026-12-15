@@ -239,16 +239,14 @@ export function ServiceRequestDetailScreen({ requestId }: { requestId: string })
                 <Select
                   label={t("assignSelectLabel")}
                   value={selectedTechnicianId}
-                  onChange={(e) => setSelectedTechnicianId(e.target.value)}
-                >
-                  <option value="">{t("assignSelectPlaceholder")}</option>
-                  {verifiedTechnicians.map((tech) => (
-                    <option key={tech.id} value={tech.id}>
-                      {tech.display_name || tech.email}
-                      {tech.city ? ` — ${tech.city}` : ""}
-                    </option>
-                  ))}
-                </Select>
+                  allowNone
+                  noneLabel={t("assignSelectPlaceholder")}
+                  options={verifiedTechnicians.map((tech) => ({
+                    value: tech.id,
+                    label: `${tech.display_name || tech.email}${tech.city ? ` — ${tech.city}` : ""}`,
+                  }))}
+                  onValueChange={setSelectedTechnicianId}
+                />
                 <Button
                   type="button"
                   loading={assignM.isPending}

@@ -151,17 +151,16 @@ export function UserDetailScreen({ userId }: { userId: string }) {
                   <Select
                     label={t("statusLabel")}
                     value={form.watch("status")}
-                    onChange={(e) =>
-                      form.setValue(
-                        "status",
-                        e.target.value as UserStatusValues["status"],
-                        { shouldValidate: true },
-                      )
+                    options={[
+                      { value: "active", label: t("statusActive") },
+                      { value: "suspended", label: t("statusSuspended") },
+                    ]}
+                    onValueChange={(next) =>
+                      form.setValue("status", next as UserStatusValues["status"], {
+                        shouldValidate: true,
+                      })
                     }
-                  >
-                    <option value="active">{t("statusActive")}</option>
-                    <option value="suspended">{t("statusSuspended")}</option>
-                  </Select>
+                  />
                   <Textarea
                     label={t("reasonLabel")}
                     value={form.watch("reason")}

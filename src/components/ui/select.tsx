@@ -1,46 +1,94 @@
 "use client";
 
-import type { SelectHTMLAttributes } from "react";
-import { cn } from "@/lib/cn";
+import type { ChangeEvent, ChangeEventHandler } from "react";
+import { useTranslations } from "next-intl";
 import {
-  type FieldSize,
-  fieldControlClass,
-  fieldErrorClass,
-  fieldLabelClass,
-  fieldWrapperClass,
-} from "@/components/ui/field-sizes";
+  OptionCombobox,
+  type OptionComboboxItem,
+  type OptionComboboxProps,
+} from "@/components/ui/option-combobox";
+import { type FieldSize } from "@/components/ui/field-sizes";
+
+export type SelectOption = OptionComboboxItem;
+
+type SelectProps = {
+  label: string;
+  error?: string;
+  fieldSize?: FieldSize;
+  className?: string;
+  id?: string;
+  name?: string;
+  disabled?: boolean;
+  value: string;
+  options: readonly SelectOption[];
+  placeholder?: string;
+  searchPlaceholder?: string;
+  noResultsLabel?: string;
+  allowNone?: boolean;
+  noneValue?: string;
+  noneLabel?: string;
+  onValueChange?: (value: string) => void;
+  /** Rétrocompat migration depuis `<select onChange>`. */
+  onChange?: ChangeEventHandler<HTMLSelectElement>;
+} & Pick<
+  OptionComboboxProps,
+  | "onSearchChange"
+  | "searchValue"
+  | "isLoading"
+  | "loadingText"
+  | "emptyListText"
+  | "unknownLabel"
+  | "popoverContentClassName"
+>;
 
 export function Select({
   label,
   error,
-  children,
-  className,
   fieldSize = "default",
-  ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & {
-  label: string;
-  error?: string;
-  fieldSize?: FieldSize;
-}) {
-  const id = props.id ?? props.name;
+  className,
+  id,
+  disabled,
+  value,
+  options,
+  placeholder,
+  searchPlaceholder,
+  noResultsLabel,
+  allowNone,
+  noneValue,
+  noneLabel,
+  onValueChange,
+  onChange,
+  ...comboboxRest
+}: SelectProps) {
+  const t = useTranslations("Common.combobox");
+
+  const handleChange = (next: string) => {
+    onValueChange?.(next);
+    if (onChange) {
+      onChange({
+        target: { value: next },
+      } as ChangeEvent<HTMLSelectElement>);
+    }
+  };
+
   return (
-    <div className={fieldWrapperClass(fieldSize)}>
-      <label htmlFor={id} className={fieldLabelClass(fieldSize)}>
-        {label}
-      </label>
-      <select
-        id={id}
-        className={cn(
-          "w-full rounded-[var(--radius-md)] border border-hairline bg-surface",
-          fieldControlClass(fieldSize),
-          error && "border-error",
-          className,
-        )}
-        {...props}
-      >
-        {children}
-      </select>
-      {error ? <p className={fieldErrorClass(fieldSize)}>{error}</p> : null}
-    </div>
+    <OptionCombobox
+      label={label}
+      error={error}
+      fieldSize={fieldSize}
+      className={className}
+      id={id}
+      disabled={disabled}
+      value={value}
+      items={[...options]}
+      placeholder={placeholder}
+      searchPlaceholder={searchPlaceholder ?? t("searchPlaceholder")}
+      emptySearchText={noResultsLabel ?? t("noResults")}
+      allowNone={allowNone}
+      noneValue={noneValue}
+      noneLabel={noneLabel}
+      onValueChange={handleChange}
+      {...comboboxRest}
+    />
   );
 }
