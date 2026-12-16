@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clientEnv } from "@/lib/env";
 
 declare global {
@@ -20,6 +20,9 @@ declare global {
   }
 }
 
+const TURNSTILE_SCRIPT_SRC =
+  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+
 /**
  * Widget Cloudflare Turnstile ; en dev sans clé, applique le jeton de test configuré.
  */
@@ -32,16 +35,17 @@ export function TurnstileField({
   onChange: (token: string) => void;
   onError?: () => void;
 }) {
-  const containerId = useId();
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const widgetRef = useRef<string | null>(null);
   const onChangeRef = useRef(onChange);
   const onErrorRef = useRef(onError);
   onChangeRef.current = onChange;
   onErrorRef.current = onError;
 
-  const siteKey = clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const siteKey = clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
   const devToken = clientEnv.NEXT_PUBLIC_AUTH_CAPTCHA_TOKEN;
   const isDevCaptcha = !siteKey || siteKey === "dev";
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isDevCaptcha) return;
@@ -50,47 +54,71 @@ export function TurnstileField({
   }, [devToken, isDevCaptcha, value]);
 
   useEffect(() => {
-    if (isDevCaptcha) return;
+    if (isDevCaptcha || !siteKey) return;
 
+    let cancelled = false;
     const scriptId = "cf-turnstile";
-    const existing = document.getElementById(scriptId) as HTMLScriptElement | null;
 
     const mount = () => {
-      const el = document.getElementById(containerId);
-      if (!el || !window.turnstile) return;
+      const el = containerRef.current;
+      if (cancelled || !el || !window.turnstile || widgetRef.current) return;
+      el.replaceChildren();
       widgetRef.current = window.turnstile.render(el, {
-        sitekey: siteKey as string,
-        callback: (token) => onChangeRef.current(token),
-        "error-callback": () => onErrorRef.current?.(),
+        sitekey: siteKey,
+        callback: (token) => {
+          setLoadError(null);
+          onChangeRef.current(token);
+        },
+        "error-callback": () => {
+          setLoadError("Impossible de valider le captcha. Rechargez la page.");
+          onErrorRef.current?.();
+        },
         "expired-callback": () => onChangeRef.current(""),
       });
     };
 
-    if (existing) {
-      mount();
-      return () => {
-        if (widgetRef.current && window.turnstile) {
-          window.turnstile.remove(widgetRef.current);
-          widgetRef.current = null;
+    const ensureScript = (): Promise<void> =>
+      new Promise((resolve, reject) => {
+        if (window.turnstile) {
+          resolve();
+          return;
         }
-      };
-    }
+        const existing = document.getElementById(scriptId) as HTMLScriptElement | null;
+        if (existing) {
+          existing.addEventListener("load", () => resolve(), { once: true });
+          existing.addEventListener("error", () => reject(new Error("script")), { once: true });
+          return;
+        }
+        const script = document.createElement("script");
+        script.id = scriptId;
+        script.src = TURNSTILE_SCRIPT_SRC;
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("script"));
+        document.body.appendChild(script);
+      });
 
-    const script = document.createElement("script");
-    script.id = scriptId;
-    script.src =
-      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    script.async = true;
-    script.onload = mount;
-    document.body.appendChild(script);
+    ensureScript()
+      .then(() => {
+        if (!cancelled) mount();
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadError(
+            "Le captcha Cloudflare est bloqué (réseau ou sécurité). Autorisez challenges.cloudflare.com puis rechargez.",
+          );
+          onErrorRef.current?.();
+        }
+      });
 
     return () => {
+      cancelled = true;
       if (widgetRef.current && window.turnstile) {
         window.turnstile.remove(widgetRef.current);
         widgetRef.current = null;
       }
     };
-  }, [containerId, isDevCaptcha, siteKey]);
+  }, [isDevCaptcha, siteKey]);
 
   if (isDevCaptcha) {
     return (
@@ -100,5 +128,20 @@ export function TurnstileField({
     );
   }
 
-  return <div id={containerId} className="min-h-[65px]" aria-live="polite" />;
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-semibold text-ink-primary">Vérification anti-robot</p>
+      <div
+        ref={containerRef}
+        className="min-h-[65px]"
+        aria-live="polite"
+        aria-label="Captcha Cloudflare"
+      />
+      {loadError ? (
+        <p className="text-sm text-error" role="alert">
+          {loadError}
+        </p>
+      ) : null}
+    </div>
+  );
 }

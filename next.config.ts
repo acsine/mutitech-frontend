@@ -9,9 +9,10 @@ const apiOrigin = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8010
 
 /** CSP : pas de unsafe-eval en production ; API + cartes via connect-src. */
 function buildCsp(): string {
+  const turnstileOrigin = "https://challenges.cloudflare.com";
   const scriptSrc = isProd
-    ? "script-src 'self' 'unsafe-inline'"
-    : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
+    ? `script-src 'self' 'unsafe-inline' ${turnstileOrigin}`
+    : `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${turnstileOrigin}`;
   const connectSrc = [
     "'self'",
     apiOrigin,
@@ -32,6 +33,7 @@ function buildCsp(): string {
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
     `connect-src ${connectSrc}`,
+    `frame-src 'self' ${turnstileOrigin}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
