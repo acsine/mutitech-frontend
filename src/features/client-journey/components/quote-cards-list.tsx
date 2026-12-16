@@ -58,7 +58,9 @@ export function QuoteCardsList({
                     {t("validUntil", { date: formatValidUntil(quote.valid_until) })}
                   </p>
                 </div>
-                <Tag tone="neutral">{t(`status.${quote.status}`, { default: quote.status })}</Tag>
+                <Tag tone="neutral">
+                  {t(`status.${quote.status}`, { default: quote.status })}
+                </Tag>
               </div>
 
               {hasMessage ? (
@@ -66,7 +68,7 @@ export function QuoteCardsList({
                   <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
                     {t("technicianProposal")}
                   </h4>
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink-primary">
+                  <p className="mt-2 whitespace-pre-wrap break-all text-sm leading-relaxed text-ink-primary">
                     {quote.technician_message}
                   </p>
                 </section>
@@ -89,7 +91,10 @@ export function QuoteCardsList({
                   {breakdown.length > 0 ? (
                     <>
                       {breakdown.map((line) => (
-                        <li key={`${quote.id}-${line.label}`} className="flex justify-between gap-4 pl-2">
+                        <li
+                          key={`${quote.id}-${line.label}`}
+                          className="flex justify-between gap-4 pl-2"
+                        >
                           <span className="text-muted">{line.label}</span>
                           <span className="font-medium text-ink-primary">
                             {line.amount_xaf.toLocaleString("fr-FR")} XAF
@@ -98,13 +103,17 @@ export function QuoteCardsList({
                       ))}
                       <li className="flex justify-between gap-4 border-t border-hairline pt-1">
                         <span>{t("linePartsTotal")}</span>
-                        <span className="font-medium">{quote.parts_xaf.toLocaleString("fr-FR")} XAF</span>
+                        <span className="font-medium">
+                          {quote.parts_xaf.toLocaleString("fr-FR")} XAF
+                        </span>
                       </li>
                     </>
                   ) : quote.parts_xaf > 0 ? (
                     <li className="flex justify-between gap-4">
                       <span>{t("lineParts")}</span>
-                      <span className="font-medium">{quote.parts_xaf.toLocaleString("fr-FR")} XAF</span>
+                      <span className="font-medium">
+                        {quote.parts_xaf.toLocaleString("fr-FR")} XAF
+                      </span>
                     </li>
                   ) : null}
                 </ul>
@@ -120,7 +129,9 @@ export function QuoteCardsList({
               <dl className="grid gap-2 text-sm sm:grid-cols-2">
                 <div>
                   <dt className="text-muted">{t("delay")}</dt>
-                  <dd className="font-semibold text-ink-primary">{quote.delay_hours} h</dd>
+                  <dd className="font-semibold text-ink-primary">
+                    {quote.delay_hours} h
+                  </dd>
                 </div>
                 {quote.warranty_days != null && quote.warranty_days > 0 ? (
                   <div>

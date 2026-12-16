@@ -121,8 +121,8 @@ export function WorkspaceShell({
   );
 
   return (
-    <div className="min-h-dvh bg-canvas lg:h-dvh lg:max-h-dvh lg:overflow-hidden">
-      <div className="lg:grid lg:h-full lg:grid-cols-[280px_minmax(0,1fr)]">
+    <div className="min-h-dvh max-w-full overflow-x-clip bg-canvas lg:h-dvh lg:max-h-dvh lg:overflow-hidden">
+      <div className="min-w-0 lg:grid lg:h-full lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="hidden flex-col overflow-hidden border-r border-hairline bg-surface shadow-[var(--shadow-1)] lg:flex lg:h-full lg:max-h-dvh">
           <WorkspaceSidebar {...sidebarProps} />
         </aside>
@@ -147,7 +147,7 @@ export function WorkspaceShell({
           <WorkspaceSidebar {...sidebarProps} />
         </aside>
 
-        <div className="scrollbar-subtle flex min-h-dvh flex-col lg:min-h-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain">
+        <div className="scrollbar-subtle flex min-h-dvh min-w-0 flex-col lg:min-h-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain">
           <div className="sticky top-0 z-30 shrink-0 border-b border-hairline bg-surface/95 px-3 py-1.5 backdrop-blur-md sm:px-6 sm:py-2.5 pt-[max(0.375rem,env(safe-area-inset-top))]">
             <div className="flex h-12 min-h-0 flex-nowrap items-center gap-2 sm:h-14 sm:gap-3">
               <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden sm:gap-2.5">
@@ -177,13 +177,13 @@ export function WorkspaceShell({
           <main
             id="contenu-principal"
             className={cn(
-              "w-full flex-1",
+              "min-w-0 w-full max-w-full flex-1",
               hasMobileNav ? "pb-24 lg:pb-0" : "",
             )}
           >
             <div
               className={cn(
-                "app-page-inset py-5 lg:py-8",
+                "app-page-inset min-w-0 py-5 lg:py-8",
                 hasMobileNav ? "pb-6" : "pb-8",
               )}
             >

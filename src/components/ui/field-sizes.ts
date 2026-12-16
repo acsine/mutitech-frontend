@@ -2,9 +2,9 @@
 export type FieldSize = "default" | "md" | "lg";
 
 export function fieldWrapperClass(size: FieldSize): string {
-  if (size === "lg") return "space-y-2";
-  if (size === "md") return "space-y-2";
-  return "space-y-1.5";
+  if (size === "lg") return "min-w-0 w-full space-y-2";
+  if (size === "md") return "min-w-0 w-full space-y-2";
+  return "min-w-0 w-full space-y-1.5";
 }
 
 export function fieldLabelClass(size: FieldSize): string {

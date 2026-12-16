@@ -37,7 +37,7 @@ export function MessageBubble({
     >
       {message.kind === "text" ? (
         <>
-          <p className="wrap-break-word whitespace-pre-wrap">{textBody}</p>
+          <p className="whitespace-pre-wrap break-all">{textBody}</p>
           {translated ? (
             <button
               type="button"

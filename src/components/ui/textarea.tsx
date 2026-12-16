@@ -41,7 +41,7 @@ export function Textarea({
         aria-invalid={error ? true : undefined}
         aria-describedby={errorId ?? hintId}
         className={cn(
-          "min-h-[120px] w-full resize-y rounded-[var(--radius-md)] border border-hairline bg-surface placeholder:text-placeholder focus:border-brand focus:ring-2 focus:ring-brand-tint",
+          "min-h-[120px] min-w-0 max-w-full w-full resize-y rounded-[var(--radius-md)] border border-hairline bg-surface placeholder:text-placeholder focus:border-brand focus:ring-2 focus:ring-brand-tint",
           fieldControlClass(fieldSize),
           error && "border-error ring-2 ring-error-bg",
           className,

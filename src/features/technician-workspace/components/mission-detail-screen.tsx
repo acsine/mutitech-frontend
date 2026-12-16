@@ -93,7 +93,7 @@ export function MissionDetailScreen({ mission }: { mission: MissionResponse }) {
           >
             {detailQ.data ? (
               <Card className="flex flex-col gap-3 p-4 lg:p-5">
-                <p className="text-sm text-ink-primary lg:text-base">
+                <p className="break-all whitespace-pre-wrap text-sm text-ink-primary lg:text-base">
                   {detailQ.data.description}
                 </p>
               </Card>
@@ -150,7 +150,9 @@ export function MissionDetailScreen({ mission }: { mission: MissionResponse }) {
           >
             {detailQ.data ? (
               <Card className="flex flex-col gap-3 p-4 lg:p-5">
-                <p className="text-sm font-semibold text-ink-primary">{t("locationTitle")}</p>
+                <p className="text-sm font-semibold text-ink-primary">
+                  {t("locationTitle")}
+                </p>
                 <LocationPrivacyHint obfuscated={obfuscated} />
                 {location && !obfuscated ? (
                   <p className="text-[13px] text-muted">

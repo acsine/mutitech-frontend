@@ -124,7 +124,7 @@ export function OptionCombobox({
           aria-label={ariaLabel ?? label}
           disabled={isDisabled}
           className={cn(
-            "w-full justify-between border-hairline bg-surface px-3 font-normal text-ink-primary hover:bg-brand-surface",
+            "min-w-0 w-full justify-between border-hairline bg-surface px-3 font-normal text-ink-primary hover:bg-brand-surface",
             fieldControlClass(fieldSize),
             !value && !isNone && "text-placeholder",
             isDisabled && "cursor-not-allowed opacity-50",

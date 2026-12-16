@@ -30,7 +30,7 @@ export function QuotePartsLinesField({
   const t = useTranslations("Technician.quote");
 
   return (
-    <fieldset className="space-y-3 rounded-[var(--radius-lg)] border border-hairline bg-canvas px-4 py-3">
+    <fieldset className="min-w-0 max-w-full space-y-3 rounded-[var(--radius-lg)] border border-hairline bg-canvas px-4 py-3">
       <legend className="px-1 text-sm font-semibold text-ink-primary">{t("partsSection")}</legend>
       <p className="text-xs leading-relaxed text-muted">{t("partsHint")}</p>
       <ul className="space-y-2">

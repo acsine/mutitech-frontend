@@ -39,6 +39,10 @@
     font-size: clamp(12px, calc(min(0.78125vw, 1.3889vh) + 0.25vw), 18px);
     background-color: var(--color-canvas);
     color: var(--color-ink-primary);
+    /* Mot sans espace (saisie client) : casse dans le bloc, n’élargit pas flex/grille. */
+    overflow-wrap: anywhere;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   @media (max-width: 767px) {
@@ -48,7 +52,21 @@
   }
 
   body {
-    @apply min-h-dvh font-sans;
+    @apply min-h-dvh max-w-full font-sans;
+    overflow-x: clip;
+  }
+
+  /* UA : input/number et fieldset ont un min-width trop large sur mobile. */
+  input,
+  select,
+  textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  fieldset {
+    min-width: 0;
+    max-width: 100%;
   }
 
   button:not(:disabled),
@@ -245,7 +263,11 @@
 /* Défilement discret — fond canvas, sans rail contrasté (auth, panneaux longs). */
 @layer utilities {
   .scrollbar-integrated {
-    scrollbar-color: color-mix(in srgb, var(--color-ink-secondary) 28%, var(--color-canvas))
+    scrollbar-color: color-mix(
+        in srgb,
+        var(--color-ink-secondary) 28%,
+        var(--color-canvas)
+      )
       var(--color-canvas);
     scrollbar-width: thin;
   }
@@ -270,11 +292,16 @@
   /* Barre quasi invisible au repos, un peu plus visible au survol du panneau. */
   .scrollbar-subtle {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--color-ink-secondary) 16%, transparent) transparent;
+    scrollbar-color: color-mix(in srgb, var(--color-ink-secondary) 16%, transparent)
+      transparent;
   }
 
   .scrollbar-subtle:hover {
-    scrollbar-color: color-mix(in srgb, var(--color-ink-secondary) 32%, var(--color-canvas))
+    scrollbar-color: color-mix(
+        in srgb,
+        var(--color-ink-secondary) 32%,
+        var(--color-canvas)
+      )
       transparent;
   }
 

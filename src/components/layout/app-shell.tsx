@@ -29,7 +29,7 @@ export function AppShell({
   return (
     <div
       className={cn(
-        "bg-background",
+        "max-w-full overflow-x-clip bg-background",
         mobileScrollMain &&
           "max-lg:flex max-lg:max-h-dvh max-lg:min-h-dvh max-lg:flex-col",
         isLanding && "min-h-dvh pb-20 lg:pb-0",
@@ -46,7 +46,7 @@ export function AppShell({
       <main
         id="contenu-principal"
         className={cn(
-          "mx-auto w-full",
+          "mx-auto min-w-0 w-full max-w-full",
           isLanding
             ? "max-w-none px-0 pt-0 lg:max-w-none"
             : "app-page-inset max-w-lg pt-4 lg:max-w-none lg:pt-8",

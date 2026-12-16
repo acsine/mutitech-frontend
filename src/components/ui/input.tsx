@@ -40,7 +40,7 @@ export function Input({
         aria-invalid={error ? true : undefined}
         aria-describedby={errorId}
         className={cn(
-          "w-full rounded-[var(--radius-md)] border border-hairline bg-surface placeholder:text-placeholder focus:border-brand focus:ring-2 focus:ring-brand-tint",
+          "min-w-0 max-w-full w-full rounded-[var(--radius-md)] border border-hairline bg-surface placeholder:text-placeholder focus:border-brand focus:ring-2 focus:ring-brand-tint",
           fieldControlClass(fieldSize),
           error && "border-error ring-2 ring-error-bg",
           className,
