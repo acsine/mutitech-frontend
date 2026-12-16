@@ -28,11 +28,15 @@ import {
   PAYIN_NETWORK_ORANGE_CM,
   type PayinNetworkCode,
 } from "@/lib/phone/cameroon-momo-network";
-import { getCameroonPhoneIssue, normalizeCameroonPhoneForApi } from "@/lib/phone/cameroon-phone";
+import {
+  getCameroonPhoneIssue,
+  normalizeCameroonPhoneForApi,
+} from "@/lib/phone/cameroon-phone";
 import {
   PaymentAwaitingModal,
   type PaymentAwaitingModalPhase,
 } from "@/features/client-journey/components/payment-awaiting-modal";
+import { assignWithNavigationLoading } from "@/lib/navigation/navigation-loading-store";
 
 export function PaymentScreen({ requestId }: { requestId: string }) {
   const t = useTranslations("ClientJourney.payment");
@@ -42,7 +46,8 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
   const { initiate, declareSimple, switchToSecured, createPaymentKey } =
     usePaymentMutations(requestId);
   const [phone, setPhone] = useState("");
-  const [payinNetwork, setPayinNetwork] = useState<PayinNetworkCode>(PAYIN_NETWORK_MTN_CM);
+  const [payinNetwork, setPayinNetwork] =
+    useState<PayinNetworkCode>(PAYIN_NETWORK_MTN_CM);
   const networkTouchedRef = useRef(false);
   const [chargeAmount, setChargeAmount] = useState("");
   const [amountError, setAmountError] = useState<string | null>(null);
@@ -72,7 +77,8 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
       : 0;
   const clientDebitCharge =
     payment?.mode === "secured"
-      ? (feeEstimateQ.data?.client_debit_xaf ?? clientDebitXaf(chargeService, feeOnCharge))
+      ? (feeEstimateQ.data?.client_debit_xaf ??
+        clientDebitXaf(chargeService, feeOnCharge))
       : chargeService;
   const remainingFeeEstimate = usePayinFeeEstimate(remaining, {
     worstCaseCm: true,
@@ -105,14 +111,11 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
     if (inferred) setPayinNetwork(inferred);
   }, [phone]);
 
-  const isWaitingProvider =
-    payment?.status === PAYMENT_STATUS.awaitingProvider;
+  const isWaitingProvider = payment?.status === PAYMENT_STATUS.awaitingProvider;
   const isSimpleAwaitingCounterparty =
     payment?.mode === "simple" && payment?.status === PAYMENT_STATUS.pending;
   const canPayMore =
-    remaining > 0 &&
-    payment?.status !== PAYMENT_STATUS.released &&
-    !isWaitingProvider;
+    remaining > 0 && payment?.status !== PAYMENT_STATUS.released && !isWaitingProvider;
   const canSwitchToMomo =
     payment != null &&
     payment.mode === "simple" &&
@@ -128,8 +131,7 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
     return charges
       .filter((c) => c.status === PAYMENT_STATUS.awaitingProvider)
       .sort(
-        (a, b) =>
-          new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
       )[0];
   }, [payment?.charges]);
 
@@ -270,7 +272,9 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
                 <div className="space-y-3" role="status" aria-live="polite">
                   <p className="text-sm text-muted">{t("simpleAwaitingTechnician")}</p>
                   {canSwitchToMomo ? (
-                    <p className="text-sm text-ink-primary">{t("simpleMomoInsteadHint")}</p>
+                    <p className="text-sm text-ink-primary">
+                      {t("simpleMomoInsteadHint")}
+                    </p>
                   ) : null}
                 </div>
               ) : null}
@@ -416,7 +420,9 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
                   onClick={async () => {
                     const parsed = Number.parseInt(chargeAmount.replace(/\s/g, ""), 10);
                     if (!validateChargeAmount(parsed, minCharge, remaining)) {
-                      setAmountError(t("chargeAmountError", { min: minCharge, max: remaining }));
+                      setAmountError(
+                        t("chargeAmountError", { min: minCharge, max: remaining }),
+                      );
                       return;
                     }
                     const phoneIssue = getCameroonPhoneIssue(phone);
@@ -443,7 +449,7 @@ export function PaymentScreen({ requestId }: { requestId: string }) {
                         setAwaitingModalPhase("waiting");
                       }
                       if (updated.checkout_url) {
-                        window.location.assign(updated.checkout_url);
+                        assignWithNavigationLoading(updated.checkout_url);
                         return;
                       }
                     } catch (error) {

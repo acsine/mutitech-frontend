@@ -51,6 +51,7 @@ import { DeclarationShell } from "@/features/client-journey/components/declarati
 import { SPECIALTY_CATEGORY_MEDIA } from "@/features/client-journey/lib/specialty-category-media";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BlockingOverlay } from "@/components/ui/blocking-overlay";
+import { useNavigationLoadingStore } from "@/lib/navigation/navigation-loading-store";
 import { declarationDefaultCenter } from "@/features/client-journey/store/sanitize-declaration-persist";
 import {
   formatCameroonPhoneInput,
@@ -61,12 +62,14 @@ import {
 const STEPS = 3;
 const LAST_STEP = STEPS - 1;
 
-const PHONE_ISSUE_KEYS: Record<CameroonPhoneIssue, "phoneRequired" | "phoneIncomplete" | "phoneInvalid"> =
-  {
-    required: "phoneRequired",
-    incomplete: "phoneIncomplete",
-    invalid: "phoneInvalid",
-  };
+const PHONE_ISSUE_KEYS: Record<
+  CameroonPhoneIssue,
+  "phoneRequired" | "phoneIncomplete" | "phoneInvalid"
+> = {
+  required: "phoneRequired",
+  incomplete: "phoneIncomplete",
+  invalid: "phoneInvalid",
+};
 const TAB_ID_PREFIX = "declare-step";
 
 type SpecialtyCode = (typeof PILOT_SPECIALTIES)[number]["id"];
@@ -95,8 +98,8 @@ export function DeclarationWizard() {
 
   useFlushPendingDeclarations();
 
-  const [storeReady, setStoreReady] = useState(
-    () => useDeclarationDraftStore.persist.hasHydrated(),
+  const [storeReady, setStoreReady] = useState(() =>
+    useDeclarationDraftStore.persist.hasHydrated(),
   );
 
   useEffect(() => {
@@ -116,6 +119,8 @@ export function DeclarationWizard() {
 
   const mutation = useCreateRequestMutation();
   const isSubmittingRequest = mutation.isPending;
+  const navPending = useNavigationLoadingStore((s) => s.depth > 0);
+  const submitBlocking = isSubmittingRequest || navPending;
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [photoUploadProgress, setPhotoUploadProgress] = useState(0);
@@ -141,8 +146,7 @@ export function DeclarationWizard() {
   }, [draft.specialtyId, patchDraft, presetSpecialty, specialtyOptions]);
 
   const selectedSpecialty = useMemo(
-    () =>
-      specialtyOptions.find((s) => s.id === specialtyId || s.code === specialtyId),
+    () => specialtyOptions.find((s) => s.id === specialtyId || s.code === specialtyId),
     [specialtyId, specialtyOptions],
   );
 
@@ -263,9 +267,7 @@ export function DeclarationWizard() {
       const coords = lookupCityCoordinates(cityId, cityOptions);
       patchDraft({
         cityId,
-        ...(coords
-          ? { latitude: coords.latitude, longitude: coords.longitude }
-          : {}),
+        ...(coords ? { latitude: coords.latitude, longitude: coords.longitude } : {}),
       });
     },
     [cityOptions, patchDraft],
@@ -310,9 +312,13 @@ export function DeclarationWizard() {
       try {
         for (const file of queue) {
           setPhotoUploadProgress(0);
-          const { fileId, previewUrl } = await presignUploadFromFile(file, "request_photo", {
-            onProgress: setPhotoUploadProgress,
-          });
+          const { fileId, previewUrl } = await presignUploadFromFile(
+            file,
+            "request_photo",
+            {
+              onProgress: setPhotoUploadProgress,
+            },
+          );
           nextIds.push(fileId);
           nextPreviews.push({ fileId, previewUrl: previewUrl ?? "" });
           patchDraft({ photoFileIds: [...nextIds] });
@@ -408,14 +414,14 @@ export function DeclarationWizard() {
   }
 
   function selectStep(index: number) {
-    if (isSubmittingRequest) return;
+    if (submitBlocking) return;
     if (index > step) return;
     setFieldError(null);
     setStep(index);
   }
 
   function next() {
-    if (isSubmittingRequest) return;
+    if (submitBlocking) return;
     if (step === 0 && !specialtyId) {
       setFieldError(t("pickCategory"));
       return;
@@ -440,205 +446,212 @@ export function DeclarationWizard() {
   return (
     <PageTransition>
       <BlockingOverlay
-        open={isSubmittingRequest}
+        open={submitBlocking}
         label={t("submitLoadingTitle")}
         description={t("submitLoadingHint")}
       />
       <DeclarationShell imageSrc={panelImageSrc} imageAlt={panelImageAlt}>
         <div
           className="flex min-h-0 flex-1 flex-col lg:min-h-full"
-          aria-hidden={isSubmittingRequest || undefined}
-          inert={isSubmittingRequest || undefined}
+          aria-hidden={submitBlocking || undefined}
+          inert={submitBlocking || undefined}
         >
           <div className="min-h-0 flex-1 overflow-y-auto pb-4 lg:pr-1">
-          <header className="mb-5 space-y-1 lg:mb-5">
-            <div className="lg:hidden">
-              <Header
-                back={
-                  <Link href="/accueil" className="text-sm font-semibold text-trust">
-                    {t("backHome")}
-                  </Link>
-                }
-                title={t("title")}
-                subtitle={t("subtitleAuthenticated")}
+            <header className="mb-5 space-y-1 lg:mb-5">
+              <div className="lg:hidden">
+                <Header
+                  back={
+                    <Link href="/accueil" className="text-sm font-semibold text-trust">
+                      {t("backHome")}
+                    </Link>
+                  }
+                  title={t("title")}
+                  subtitle={t("subtitleAuthenticated")}
+                />
+              </div>
+              <div className="hidden space-y-1 lg:block">
+                <h1 className="text-2xl font-bold text-ink-primary">{t("title")}</h1>
+                <p className="text-sm leading-relaxed text-muted">
+                  {t("subtitleAuthenticated")}
+                </p>
+              </div>
+            </header>
+
+            <div className="mb-4 lg:mb-6">
+              <WizardTabs
+                labels={stepLabels}
+                currentIndex={step}
+                onSelect={selectStep}
+                ariaLabel={t("title")}
+                idPrefix={TAB_ID_PREFIX}
               />
             </div>
-            <div className="hidden space-y-1 lg:block">
-              <h1 className="text-2xl font-bold text-ink-primary">{t("title")}</h1>
-              <p className="text-sm leading-relaxed text-muted">{t("subtitleAuthenticated")}</p>
-            </div>
-          </header>
 
-          <div className="mb-4 lg:mb-6">
-            <WizardTabs
-              labels={stepLabels}
-              currentIndex={step}
-              onSelect={selectStep}
-              ariaLabel={t("title")}
-              idPrefix={TAB_ID_PREFIX}
-            />
-          </div>
-
-          {fieldError ? (
-            <p
-              className="mb-4 rounded-[var(--radius-md)] border border-error/25 bg-error-bg px-4 py-3 text-sm text-error"
-              role="alert"
-            >
-              {fieldError}
-            </p>
-          ) : null}
-
-          <Card className="overflow-hidden p-0 shadow-[var(--shadow-2)] lg:rounded-[var(--radius-xl)]">
-            <div
-              role="tabpanel"
-              id={panelId}
-              aria-labelledby={tabId}
-              className="space-y-5 bg-surface p-4 lg:space-y-6 lg:p-8 lg:pb-6"
-            >
-              <div className="border-b border-hairline pb-4 lg:pb-5">
-                <h2 className="text-lg font-bold text-ink-primary lg:text-xl">
-                  {stepLabels[step]}
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">{stepSubtitles[step]}</p>
-              </div>
-
-            {step === 0 ? (
-              <>
-                <div
-                  className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 lg:gap-4"
-                  role="group"
-                  aria-label={t("categoryLabel")}
-                >
-                  {specialtyOptions.map((spec) => (
-                    <DeclarationCategoryTile
-                      key={spec.id}
-                      specialty={spec}
-                      selected={specialtyId === spec.id}
-                      className={
-                        spec.id === "mecanique"
-                          ? "col-span-2 mx-auto w-full max-w-[16rem] lg:col-span-1 lg:max-w-none"
-                          : undefined
-                      }
-                      onClick={() => patchDraft({ specialtyId: spec.id })}
-                    />
-                  ))}
-                </div>
-                <fieldset className="space-y-3 border-t border-hairline pt-5">
-                  <legend className="text-xs font-semibold uppercase tracking-wide text-muted">
-                    {t("assignmentLabel")}
-                  </legend>
-                  <SegmentedControl
-                    ariaLabel={t("assignmentLabel")}
-                    value={draft.assignmentMode ?? "platform"}
-                    onChange={(value) =>
-                      patchDraft({ assignmentMode: value as "platform" | "choose" })
-                    }
-                    options={[
-                      { value: "platform", label: t("assignmentPlatform") },
-                      { value: "choose", label: t("assignmentChoose") },
-                    ]}
-                    className="lg:max-w-xl"
-                  />
-                </fieldset>
-              </>
+            {fieldError ? (
+              <p
+                className="mb-4 rounded-[var(--radius-md)] border border-error/25 bg-error-bg px-4 py-3 text-sm text-error"
+                role="alert"
+              >
+                {fieldError}
+              </p>
             ) : null}
 
-            {step === 1 ? (
-              <>
-                <Textarea
-                  label={t("descriptionLabel")}
-                  id="description"
-                  value={draft.description ?? ""}
-                  onChange={(e) => patchDraft({ description: e.target.value })}
-                  rows={5}
-                  className="lg:min-h-44"
-                  aria-describedby="description-hint"
-                />
-                <p id="description-hint" className="sr-only">
-                  {t("descriptionHint")}
-                </p>
-                <DeclarationPhotoField
-                  items={photoItems}
-                  uploading={uploading}
-                  uploadProgress={photoUploadProgress}
-                  error={photoError ?? undefined}
-                  onPickFiles={(list) => void handlePhotoFiles(list)}
-                  onRemove={handlePhotoRemove}
-                />
-              </>
-            ) : null}
-
-            {step === 2 ? (
-              <div className="space-y-5">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    fullWidth
-                    loading={geoLoading}
-                    className="shrink-0 sm:w-auto sm:min-w-[12.5rem]"
-                    onClick={locate}
-                  >
-                    {t("useGps")}
-                  </Button>
-                  <CityCombobox
-                    id="city"
-                    className="min-w-0 flex-1"
-                    label={t("cityLabel")}
-                    placeholder={t("cityPlaceholder")}
-                    value={draft.cityId ?? ""}
-                    disabled={citiesQ.isLoading}
-                    source="admin"
-                    onValueChange={(cityId) => selectCity(cityId)}
-                  />
-                </div>
-                <LocationMap
-                  center={mapCenter}
-                  interactive
-                  className="sm:h-[min(46dvh,24rem)] lg:min-h-[20rem]"
-                  onCenterChange={(lat, lng) => {
-                    applyMapLocation(lat, lng);
-                  }}
-                  ariaLabel={t("mapAria")}
-                />
-                {sessionUser?.email ? (
-                  <p className="rounded-[var(--radius-md)] border border-hairline bg-canvas px-4 py-3 text-sm text-muted">
-                    {t("contactPrefilled", { email: sessionUser.email })}
+            <Card className="overflow-hidden p-0 shadow-[var(--shadow-2)] lg:rounded-[var(--radius-xl)]">
+              <div
+                role="tabpanel"
+                id={panelId}
+                aria-labelledby={tabId}
+                className="space-y-5 bg-surface p-4 lg:space-y-6 lg:p-8 lg:pb-6"
+              >
+                <div className="border-b border-hairline pb-4 lg:pb-5">
+                  <h2 className="text-lg font-bold text-ink-primary lg:text-xl">
+                    {stepLabels[step]}
+                  </h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                    {stepSubtitles[step]}
                   </p>
+                </div>
+
+                {step === 0 ? (
+                  <>
+                    <div
+                      className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 lg:gap-4"
+                      role="group"
+                      aria-label={t("categoryLabel")}
+                    >
+                      {specialtyOptions.map((spec) => (
+                        <DeclarationCategoryTile
+                          key={spec.id}
+                          specialty={spec}
+                          selected={specialtyId === spec.id}
+                          className={
+                            spec.id === "mecanique"
+                              ? "col-span-2 mx-auto w-full max-w-[16rem] lg:col-span-1 lg:max-w-none"
+                              : undefined
+                          }
+                          onClick={() => patchDraft({ specialtyId: spec.id })}
+                        />
+                      ))}
+                    </div>
+                    <fieldset className="space-y-3 border-t border-hairline pt-5">
+                      <legend className="text-xs font-semibold uppercase tracking-wide text-muted">
+                        {t("assignmentLabel")}
+                      </legend>
+                      <SegmentedControl
+                        ariaLabel={t("assignmentLabel")}
+                        value={draft.assignmentMode ?? "platform"}
+                        onChange={(value) =>
+                          patchDraft({ assignmentMode: value as "platform" | "choose" })
+                        }
+                        options={[
+                          { value: "platform", label: t("assignmentPlatform") },
+                          { value: "choose", label: t("assignmentChoose") },
+                        ]}
+                        className="lg:max-w-xl"
+                      />
+                    </fieldset>
+                  </>
                 ) : null}
-                {!hasStoredPhone && getCameroonPhoneIssue(draft.phone ?? "") !== null ? (
-                  <Input
-                    label={t("phoneLabel")}
-                    id="phone"
-                    type="tel"
-                    autoComplete="tel"
-                    inputMode="numeric"
-                    placeholder={t("phonePlaceholder")}
-                    error={phoneFieldError}
-                    value={draft.phone ?? ""}
-                    onChange={(e) => handlePhoneChange(e.target.value)}
-                    onBlur={() => setContactTouched((state) => ({ ...state, phone: true }))}
-                  />
+
+                {step === 1 ? (
+                  <>
+                    <Textarea
+                      label={t("descriptionLabel")}
+                      id="description"
+                      value={draft.description ?? ""}
+                      onChange={(e) => patchDraft({ description: e.target.value })}
+                      rows={5}
+                      className="lg:min-h-44"
+                      aria-describedby="description-hint"
+                    />
+                    <p id="description-hint" className="sr-only">
+                      {t("descriptionHint")}
+                    </p>
+                    <DeclarationPhotoField
+                      items={photoItems}
+                      uploading={uploading}
+                      uploadProgress={photoUploadProgress}
+                      error={photoError ?? undefined}
+                      onPickFiles={(list) => void handlePhotoFiles(list)}
+                      onRemove={handlePhotoRemove}
+                    />
+                  </>
                 ) : null}
-                <SegmentedControl
-                  ariaLabel={t("urgencyLabel")}
-                  value={draft.urgency ?? "normal"}
-                  onChange={(value) =>
-                    patchDraft({ urgency: value as "normal" | "urgent" })
-                  }
-                  options={[
-                    { value: "normal", label: t("urgencyNormal") },
-                    { value: "urgent", label: t("urgencyUrgent") },
-                  ]}
-                />
-                <TurnstileField
-                  value={draft.turnstileToken ?? ""}
-                  onChange={handleTurnstileToken}
-                />
+
+                {step === 2 ? (
+                  <div className="space-y-5">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        fullWidth
+                        loading={geoLoading}
+                        className="shrink-0 sm:w-auto sm:min-w-[12.5rem]"
+                        onClick={locate}
+                      >
+                        {t("useGps")}
+                      </Button>
+                      <CityCombobox
+                        id="city"
+                        className="min-w-0 flex-1"
+                        label={t("cityLabel")}
+                        placeholder={t("cityPlaceholder")}
+                        value={draft.cityId ?? ""}
+                        disabled={citiesQ.isLoading}
+                        source="admin"
+                        onValueChange={(cityId) => selectCity(cityId)}
+                      />
+                    </div>
+                    <LocationMap
+                      center={mapCenter}
+                      interactive
+                      className="sm:h-[min(46dvh,24rem)] lg:min-h-[20rem]"
+                      onCenterChange={(lat, lng) => {
+                        applyMapLocation(lat, lng);
+                      }}
+                      ariaLabel={t("mapAria")}
+                    />
+                    {sessionUser?.email ? (
+                      <p className="rounded-[var(--radius-md)] border border-hairline bg-canvas px-4 py-3 text-sm text-muted">
+                        {t("contactPrefilled", { email: sessionUser.email })}
+                      </p>
+                    ) : null}
+                    {!hasStoredPhone &&
+                    getCameroonPhoneIssue(draft.phone ?? "") !== null ? (
+                      <Input
+                        label={t("phoneLabel")}
+                        id="phone"
+                        type="tel"
+                        autoComplete="tel"
+                        inputMode="numeric"
+                        placeholder={t("phonePlaceholder")}
+                        error={phoneFieldError}
+                        value={draft.phone ?? ""}
+                        onChange={(e) => handlePhoneChange(e.target.value)}
+                        onBlur={() =>
+                          setContactTouched((state) => ({ ...state, phone: true }))
+                        }
+                      />
+                    ) : null}
+                    <SegmentedControl
+                      ariaLabel={t("urgencyLabel")}
+                      value={draft.urgency ?? "normal"}
+                      onChange={(value) =>
+                        patchDraft({ urgency: value as "normal" | "urgent" })
+                      }
+                      options={[
+                        { value: "normal", label: t("urgencyNormal") },
+                        { value: "urgent", label: t("urgencyUrgent") },
+                      ]}
+                    />
+                    <TurnstileField
+                      value={draft.turnstileToken ?? ""}
+                      onChange={handleTurnstileToken}
+                    />
+                  </div>
+                ) : null}
               </div>
-            ) : null}
-          </div>
-          </Card>
+            </Card>
           </div>
 
           <div className="sticky bottom-0 z-10 mt-auto shrink-0 border-t border-hairline bg-surface/95 p-4 shadow-[var(--shadow-2)] backdrop-blur-sm lg:flex lg:justify-end lg:gap-3 lg:px-0 lg:py-4">
@@ -648,7 +661,7 @@ export function DeclarationWizard() {
                 variant="secondary"
                 fullWidth
                 className="lg:min-h-11 lg:w-auto lg:min-w-36 lg:flex-none"
-                disabled={isSubmittingRequest}
+                disabled={submitBlocking}
                 onClick={() => setStep(step - 1)}
               >
                 {t("back")}
@@ -658,8 +671,8 @@ export function DeclarationWizard() {
               type="button"
               fullWidth
               className="lg:min-h-11 lg:w-auto lg:min-w-44 lg:flex-none"
-              loading={isSubmittingRequest || uploading}
-              disabled={isSubmittingRequest || uploading}
+              loading={submitBlocking || uploading}
+              disabled={submitBlocking || uploading}
               onClick={next}
             >
               {step === LAST_STEP ? t("submit") : t("continue")}

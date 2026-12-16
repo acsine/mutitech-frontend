@@ -64,19 +64,12 @@ export function LoginScreen() {
         password: values.password,
         totp_code: values.totp_code,
       });
-      const path = resolveAfterAuth(
-        data.user,
-        returnTo ?? nextParam,
-        {
-          adminPasswordChanged: useAuthFlowStore.getState().adminFirstPasswordDone,
-          adminTotpAcknowledged: useAuthFlowStore.getState().adminTotpAcknowledged,
-        },
-      );
+      const path = resolveAfterAuth(data.user, returnTo ?? nextParam, {
+        adminPasswordChanged: useAuthFlowStore.getState().adminFirstPasswordDone,
+        adminTotpAcknowledged: useAuthFlowStore.getState().adminTotpAcknowledged,
+      });
       setReturnTo(null);
-      navigateAfterAuth(
-        path,
-        resolveAuthNavigationLocale(data.user.locale, locale),
-      );
+      navigateAfterAuth(path, resolveAuthNavigationLocale(data.user.locale, locale));
     } catch (error) {
       const err = error as Error & { status?: number; retryAfterSeconds?: number };
       if (err.status === 503 || err.message.includes("indisponible")) {
@@ -128,9 +121,8 @@ export function LoginScreen() {
       setOtpMeta(parseOtpMeta(body.otp));
       router.push("/verification-email");
     } catch (error) {
-      setFormError((error as Error).message);
-    } finally {
       setOtpLoginPending(false);
+      setFormError((error as Error).message);
     }
   };
 
@@ -207,8 +199,8 @@ export function LoginScreen() {
             type="submit"
             size="md"
             fullWidth
-            loading={isSubmitting}
-            disabled={isSubmitting || Boolean(lockSeconds)}
+            loading={isSubmitting || otpLoginPending}
+            disabled={isSubmitting || otpLoginPending || Boolean(lockSeconds)}
           >
             {t("loginSubmit")}
           </Button>
@@ -218,8 +210,8 @@ export function LoginScreen() {
               variant="secondary"
               size="md"
               fullWidth
-              loading={otpLoginPending}
-              disabled={otpLoginPending}
+              loading={otpLoginPending || isSubmitting}
+              disabled={otpLoginPending || isSubmitting}
               onClick={() => void requestOtpLogin()}
             >
               {t("loginOtpCta")}

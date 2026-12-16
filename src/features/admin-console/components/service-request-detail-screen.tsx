@@ -60,8 +60,7 @@ export function ServiceRequestDetailScreen({ requestId }: { requestId: string })
   const [selectedTechnicianId, setSelectedTechnicianId] = useState("");
 
   const verifiedTechnicians = useMemo(
-    () =>
-      (techniciansQ.data?.items ?? []).filter((u) => u.technician_verified),
+    () => (techniciansQ.data?.items ?? []).filter((u) => u.technician_verified),
     [techniciansQ.data?.items],
   );
 
@@ -169,14 +168,16 @@ export function ServiceRequestDetailScreen({ requestId }: { requestId: string })
                     </div>
                   ) : null}
                   {detailQ.data.open_dispute ? (
-                    <p className="text-sm font-semibold text-warning">{t("openDispute")}</p>
+                    <p className="text-sm font-semibold text-warning">
+                      {t("openDispute")}
+                    </p>
                   ) : null}
                 </dl>
               </Card>
 
               <Card className="p-4">
                 <h2 className="text-sm font-semibold">{t("fieldDescription")}</h2>
-                <p className="mt-2 whitespace-pre-wrap text-sm text-ink-secondary">
+                <p className="mt-2 whitespace-pre-wrap break-all text-sm text-ink-secondary">
                   {detailQ.data.description}
                 </p>
               </Card>
@@ -286,13 +287,18 @@ export function ServiceRequestDetailScreen({ requestId }: { requestId: string })
                     type="button"
                     variant="secondary"
                     disabled={
-                      detailQ.data.status === "cancelled" || detailQ.data.status === "expired"
+                      detailQ.data.status === "cancelled" ||
+                      detailQ.data.status === "expired"
                     }
                     onClick={() => setConfirmCancel(true)}
                   >
                     {t("cancelRequest")}
                   </Button>
-                  <Button type="button" variant="secondary" onClick={() => setConfirmFlag(true)}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setConfirmFlag(true)}
+                  >
                     {t("openModeration")}
                   </Button>
                   <Link

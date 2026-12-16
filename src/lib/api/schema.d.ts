@@ -3258,6 +3258,11 @@ export interface components {
             urgency: string;
             /** Status */
             status: string;
+            /**
+             * Description
+             * @default 
+             */
+            description?: string;
             /** Distance M */
             distance_m: number;
             /** Estimated Minutes */

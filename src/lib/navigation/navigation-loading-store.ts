@@ -18,3 +18,12 @@ export const useNavigationLoadingStore = create<NavigationLoadingState>((set) =>
 export function isNavigationLoading(): boolean {
   return useNavigationLoadingStore.getState().depth > 0;
 }
+
+/**
+ * Rechargement complet (cookie httpOnly, checkout externe) : allumer l’overlay
+ * avant assign, sinon le loader local s’éteint pendant le trou avant déchargement.
+ */
+export function assignWithNavigationLoading(href: string): void {
+  useNavigationLoadingStore.getState().start();
+  window.location.assign(href);
+}

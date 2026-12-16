@@ -42,7 +42,7 @@ function NearbyRequestsList({
         <li key={item.request_id}>
           <Card className="flex flex-col gap-3 p-4">
             <div className="flex items-start justify-between gap-2">
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-ink-primary">
                   {item.distance_m > 0
                     ? t("distance", {
@@ -55,8 +55,13 @@ function NearbyRequestsList({
                     ? t("eta", { minutes: item.estimated_minutes })
                     : "—"}
                 </p>
+                {item.description ? (
+                  <p className="mt-2 line-clamp-2 break-all text-sm leading-snug text-ink-primary">
+                    {item.description}
+                  </p>
+                ) : null}
               </div>
-              <span className="text-[12px] font-semibold uppercase text-warning">
+              <span className="shrink-0 text-[12px] font-semibold uppercase text-warning">
                 {item.urgency}
               </span>
             </div>
@@ -133,7 +138,9 @@ export function NearbyRequestsScreen() {
     <div className="flex flex-col gap-3 lg:gap-4">
       <Card className="shrink-0 space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-surface p-4 lg:p-5">
         <div>
-          <h1 className="text-lg font-bold text-ink-primary lg:text-xl">{t("title")}</h1>
+          <h1 className="text-lg font-bold text-ink-primary lg:text-xl">
+            {t("title")}
+          </h1>
           <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
         </div>
 
@@ -254,7 +261,12 @@ export function NearbyRequestsScreen() {
                 ) : (
                   <ButtonLink href="/technicien/zone">{t("zoneCta")}</ButtonLink>
                 )}
-                <Button type="button" variant="ghost" loading={geoLoading} onClick={locate}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  loading={geoLoading}
+                  onClick={locate}
+                >
                   <MapPin className="size-4" aria-hidden />
                   {t("locateMe")}
                 </Button>
@@ -267,7 +279,9 @@ export function NearbyRequestsScreen() {
           className="flex min-h-0 w-full flex-col gap-2"
           aria-label={t("sidebarTitle")}
         >
-          <h2 className="text-sm font-semibold text-ink-primary">{t("sidebarTitle")}</h2>
+          <h2 className="text-sm font-semibold text-ink-primary">
+            {t("sidebarTitle")}
+          </h2>
           <div
             className={cn(
               "scrollbar-subtle min-h-[12rem] flex-1 overflow-y-auto overscroll-contain pr-0.5",

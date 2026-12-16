@@ -58,13 +58,15 @@ function RequestRowCard({
               ) : null}
               <span className="text-xs text-muted lg:hidden">{item.tracking_code}</span>
             </div>
-            <p className="text-base font-semibold leading-snug text-ink-primary line-clamp-2">
+            <p className="line-clamp-2 break-all text-base font-semibold leading-snug text-ink-primary">
               {item.description}
             </p>
             <p className="text-sm text-muted">
               {specialtyLabel}
               <span aria-hidden> · </span>
-              <time dateTime={item.created_at}>{formatRequestDate(item.created_at)}</time>
+              <time dateTime={item.created_at}>
+                {formatRequestDate(item.created_at)}
+              </time>
             </p>
           </div>
           <ChevronRight
@@ -103,7 +105,10 @@ export function RequestsListScreen() {
             <h1 className="text-2xl font-bold text-ink-primary">{t("title")}</h1>
             <p className="mt-1 text-sm leading-relaxed text-muted">{t("subtitle")}</p>
           </div>
-          <ButtonLink href="/declarer" className="w-full shrink-0 sm:w-auto sm:min-w-[11rem]">
+          <ButtonLink
+            href="/declarer"
+            className="w-full shrink-0 sm:w-auto sm:min-w-[11rem]"
+          >
             {t("newRequest")}
           </ButtonLink>
         </div>
@@ -168,7 +173,7 @@ export function RequestsListScreen() {
                         <td className="max-w-xs px-5 py-4">
                           <Link
                             href={`/demandes/${item.id}`}
-                            className="font-medium leading-snug text-ink-primary hover:text-brand-strong line-clamp-2"
+                            className="line-clamp-2 break-all font-medium leading-snug text-ink-primary hover:text-brand-strong"
                           >
                             {item.description}
                           </Link>

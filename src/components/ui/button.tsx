@@ -10,6 +10,7 @@ import {
   type MouseEvent,
 } from "react";
 import { cn } from "@/lib/cn";
+import { useHoldLoadingUntilNavigation } from "@/lib/navigation/use-hold-loading-until-navigation";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-semibold transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:pointer-events-none disabled:opacity-50",
@@ -73,7 +74,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ref,
 ) {
   const [internalLoading, setInternalLoading] = useState(false);
-  const busy = Boolean(loadingProp) || internalLoading;
+  const busy = useHoldLoadingUntilNavigation(Boolean(loadingProp) || internalLoading);
 
   const handleClick = useCallback(
     (event: MouseEvent<HTMLButtonElement>) => {
@@ -94,7 +95,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       className={cn(buttonVariants({ variant, fullWidth, size }), className)}
-      disabled={disabled ?? busy}
+      disabled={Boolean(disabled) || busy}
       aria-busy={busy ? true : undefined}
       onClick={handleClick}
       {...props}

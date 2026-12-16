@@ -36,6 +36,7 @@ const nearbySchema = z.array(
     specialty_id: z.string(),
     urgency: z.string(),
     status: z.string(),
+    description: z.string().optional().default(""),
     distance_m: z.number(),
     estimated_minutes: z.number(),
     location: z.object({

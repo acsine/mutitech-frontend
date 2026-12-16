@@ -31,7 +31,9 @@ import type { PILOT_SPECIALTIES as PilotSpecialties } from "@/lib/referential/pi
 
 type SpecialtyId = (typeof PilotSpecialties)[number]["id"];
 
-function statusTone(status: string): "brand" | "trust" | "success" | "warning" | "error" | "neutral" {
+function statusTone(
+  status: string,
+): "brand" | "trust" | "success" | "warning" | "error" | "neutral" {
   switch (status) {
     case "open":
       return "brand";
@@ -60,7 +62,10 @@ export function TrackingScreen({ code }: { code: string }) {
 
   const specLabel = useMemo(() => {
     if (!data) return "";
-    return PILOT_SPECIALTIES.find((s) => s.id === data.specialty_id)?.label ?? data.specialty_id;
+    return (
+      PILOT_SPECIALTIES.find((s) => s.id === data.specialty_id)?.label ??
+      data.specialty_id
+    );
   }, [data]);
 
   const cityLabel = useMemo(() => {
@@ -116,7 +121,9 @@ export function TrackingScreen({ code }: { code: string }) {
                   <header className="space-y-4 border-b border-hairline bg-brand-surface/60 px-4 py-5 lg:space-y-5 lg:px-8 lg:py-6">
                     <div className="lg:flex lg:items-start lg:justify-between lg:gap-8">
                       <div className="space-y-1 lg:max-w-xl">
-                        <h1 className="text-lg font-bold text-ink-primary lg:text-2xl">{t("title")}</h1>
+                        <h1 className="text-lg font-bold text-ink-primary lg:text-2xl">
+                          {t("title")}
+                        </h1>
                         <p className="text-sm leading-relaxed text-muted lg:text-base">
                           {t("subtitleRich")}
                         </p>
@@ -141,7 +148,10 @@ export function TrackingScreen({ code }: { code: string }) {
                           <p className="mt-0.5 text-xs text-muted">{t("codeLabel")}</p>
                         </div>
                       </div>
-                      <Tag tone={statusTone(data.status)} className="shrink-0 lg:hidden">
+                      <Tag
+                        tone={statusTone(data.status)}
+                        className="shrink-0 lg:hidden"
+                      >
                         {t(`status.${data.status}`, { default: data.status })}
                       </Tag>
                     </div>
@@ -224,13 +234,21 @@ export function TrackingScreen({ code }: { code: string }) {
                           icon={Zap}
                           label={t("urgencyLabel")}
                           value={
-                            <Tag tone={data.urgency === "urgent" ? "warning" : "neutral"}>
-                              {data.urgency === "urgent" ? t("urgencyUrgent") : t("urgencyNormal")}
+                            <Tag
+                              tone={data.urgency === "urgent" ? "warning" : "neutral"}
+                            >
+                              {data.urgency === "urgent"
+                                ? t("urgencyUrgent")
+                                : t("urgencyNormal")}
                             </Tag>
                           }
                         />
                         {cityLabel ? (
-                          <DetailTile icon={MapPin} label={t("cityLabel")} value={cityLabel} />
+                          <DetailTile
+                            icon={MapPin}
+                            label={t("cityLabel")}
+                            value={cityLabel}
+                          />
                         ) : null}
                         {data.assignment_mode ? (
                           <DetailTile
@@ -261,7 +279,7 @@ export function TrackingScreen({ code }: { code: string }) {
                       >
                         {t("descriptionTitle")}
                       </h2>
-                      <p className="mt-2 whitespace-pre-wrap break-words rounded-[var(--radius-md)] border border-hairline bg-surface px-3 py-3 text-sm leading-relaxed text-ink-secondary">
+                      <p className="mt-2 whitespace-pre-wrap break-all rounded-[var(--radius-md)] border border-hairline bg-surface px-3 py-3 text-sm leading-relaxed text-ink-secondary">
                         {data.description}
                       </p>
                     </section>
@@ -324,7 +342,9 @@ function DetailTile({
         className,
       )}
     >
-      {Icon ? <Icon className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden /> : null}
+      {Icon ? (
+        <Icon className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
+      ) : null}
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold text-muted">{label}</p>
         <div className="mt-1 text-sm font-semibold text-ink-primary">{value}</div>

@@ -88,7 +88,12 @@ export function NearbyRequestDetailSheet({
 
   const footer = detail ? (
     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
-      <Button type="button" variant="secondary" className="sm:min-w-[9rem]" onClick={onClose}>
+      <Button
+        type="button"
+        variant="secondary"
+        className="sm:min-w-[9rem]"
+        onClick={onClose}
+      >
         {t("detailClose")}
       </Button>
       <Button type="button" className="sm:min-w-[11rem]" onClick={onQuote}>
@@ -117,7 +122,11 @@ export function NearbyRequestDetailSheet({
       {detailQ.isError ? (
         <div className="space-y-3 text-sm">
           <p className="text-danger">{t("detailError")}</p>
-          <Button type="button" variant="secondary" onClick={() => void detailQ.refetch()}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => void detailQ.refetch()}
+          >
             {t("detailRetry")}
           </Button>
         </div>
@@ -149,7 +158,9 @@ export function NearbyRequestDetailSheet({
             <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
               {t("detailDescriptionLabel")}
             </h3>
-            <p className="mt-2 text-base leading-relaxed text-ink-primary">{detail.description}</p>
+            <p className="mt-2 break-all whitespace-pre-wrap text-base leading-relaxed text-ink-primary">
+              {detail.description}
+            </p>
           </div>
 
           <LocationPrivacyHint obfuscated={obfuscated} />

@@ -32,8 +32,7 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
   const detailQ = useRequestDetailQuery(requestId, canAccess);
   const quotesQ = useQuotesQuery(requestId, canAccess);
   const missionQ = useMissionForRequest(requestId, canAccess);
-  const quotesCount =
-    quotesQ.data?.length ?? detailQ.data?.quotes_count ?? 0;
+  const quotesCount = quotesQ.data?.length ?? detailQ.data?.quotes_count ?? 0;
   const actions = useMissionClientActions(requestId);
   const [disputeReason, setDisputeReason] = useState("");
 
@@ -69,9 +68,11 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
                 />
                 <div className="min-w-0 flex-1 space-y-2">
                   <Tag tone="trust">
-                    {t(`status.${detailQ.data.status}`, { default: detailQ.data.status })}
+                    {t(`status.${detailQ.data.status}`, {
+                      default: detailQ.data.status,
+                    })}
                   </Tag>
-                  <p className="text-sm leading-relaxed text-ink-primary">
+                  <p className="text-sm leading-relaxed text-ink-primary break-all whitespace-pre-wrap">
                     {detailQ.data.description}
                   </p>
                 </div>
@@ -92,7 +93,10 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
                     </Tag>
                   ) : null}
                 </ButtonLink>
-                <ButtonLink href={`/demandes/${requestId}/paiement`} variant="secondary">
+                <ButtonLink
+                  href={`/demandes/${requestId}/paiement`}
+                  variant="secondary"
+                >
                   {t("paymentCta")}
                 </ButtonLink>
                 {detailQ.data.status === "open" ||
@@ -115,14 +119,23 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
                     className="rounded-[var(--radius-lg)] border border-warning/40 bg-warning-bg px-4 py-3"
                     role="status"
                   >
-                    <p className="text-sm font-semibold text-ink-primary">{t("laborPaymentRequiredTitle")}</p>
-                    <p className="mt-1 text-sm text-muted">{t("laborPaymentRequiredBody")}</p>
-                    <ButtonLink href={`/demandes/${requestId}/paiement`} className="mt-3 w-full sm:w-auto">
+                    <p className="text-sm font-semibold text-ink-primary">
+                      {t("laborPaymentRequiredTitle")}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">
+                      {t("laborPaymentRequiredBody")}
+                    </p>
+                    <ButtonLink
+                      href={`/demandes/${requestId}/paiement`}
+                      className="mt-3 w-full sm:w-auto"
+                    >
                       {t("laborPaymentCta")}
                     </ButtonLink>
                   </div>
                 ) : null}
-                <h2 className="text-base font-bold text-ink-primary">{t("timeline")}</h2>
+                <h2 className="text-base font-bold text-ink-primary">
+                  {t("timeline")}
+                </h2>
                 <MissionTimeline currentStatus={mission.status} />
                 {mission.status === MISSION_STATUS.completed ? (
                   <Button
@@ -137,7 +150,9 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
                 {mission.status !== MISSION_STATUS.closed &&
                 mission.status !== MISSION_STATUS.cancelled ? (
                   <div className="space-y-2 border-t border-hairline pt-4">
-                    <p className="text-sm font-semibold text-ink-primary">{t("reportProblem")}</p>
+                    <p className="text-sm font-semibold text-ink-primary">
+                      {t("reportProblem")}
+                    </p>
                     <Textarea
                       label={t("reportProblem")}
                       id="dispute-reason"
@@ -170,9 +185,7 @@ export function RequestDetailScreen({ requestId }: { requestId: string }) {
                   {mission ? t("quotesSectionAfterAccept") : t("quotesSectionTitle")}
                 </h2>
                 {quotesCount > 0 ? (
-                  <Tag tone="brand">
-                    {t("quotesBadge", { count: quotesCount })}
-                  </Tag>
+                  <Tag tone="brand">{t("quotesBadge", { count: quotesCount })}</Tag>
                 ) : null}
               </div>
               <QuoteCardsList

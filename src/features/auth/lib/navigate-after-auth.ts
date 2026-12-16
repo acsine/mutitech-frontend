@@ -1,4 +1,5 @@
 import { routing } from "@/i18n/routing";
+import { assignWithNavigationLoading } from "@/lib/navigation/navigation-loading-store";
 
 function localizedPath(path: string, locale: string): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
@@ -13,5 +14,5 @@ function localizedPath(path: string, locale: string): string {
  * au middleware avant toute route protégée (/technicien, /admin, /demandes, etc.).
  */
 export function navigateAfterAuth(path: string, locale: string): void {
-  window.location.assign(localizedPath(path, locale));
+  assignWithNavigationLoading(localizedPath(path, locale));
 }
